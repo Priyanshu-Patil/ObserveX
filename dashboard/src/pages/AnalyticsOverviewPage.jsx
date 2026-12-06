@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Download, RefreshCw } from 'lucide-react';
 import { useDashboardQuery } from '../hooks/useDashboardQuery';
+import { clientApi } from '../api/api';
 import { useAuth } from '../contexts/AuthContext';
 import { PageHeader } from '../components/ui/PageHeader';
 import { FilterPanel } from '../components/ui/FilterPanel';
@@ -17,10 +19,32 @@ export function AnalyticsOverviewPage() {
     const toast = useToast();
     const { isSuperAdmin, clientId } = useAuth();
     const [dateRange, setDateRange] = useState('24h');
+    const [selectedClient, setSelectedClient] = useState('all');
     const [service, setService] = useState('all');
 
+    const { data: clientsResponse } = useQuery({
+        queryKey: ['clients'],
+        queryFn: clientApi.getClients,
+        enabled: isSuperAdmin,
+    });
+
+    const clientOptions = useMemo(() => {
+        const clients = clientsResponse?.data ?? [];
+        return [
+            { value: 'all', label: 'All Clients' },
+            ...clients.map((c) => ({ value: c._id, label: c.name })),
+        ];
+    }, [clientsResponse?.data]);
+
+    const handleClientChange = (newClient) => {
+        setSelectedClient(newClient);
+        setService('all');
+    };
+
     const params = useMemo(() => {
-        const p = isSuperAdmin ? {} : { clientId };
+        const p = isSuperAdmin
+            ? (selectedClient && selectedClient !== 'all' ? { clientId: selectedClient } : {})
+            : { clientId };
         if (dateRange === 'all') {
             p.allTime = 'true';
         } else {
@@ -36,7 +60,7 @@ export function AnalyticsOverviewPage() {
             p.service = service;
         }
         return p;
-    }, [dateRange, service, isSuperAdmin, clientId]);
+    }, [dateRange, service, selectedClient, isSuperAdmin, clientId]);
 
     const { data, isPending, error, refetch, isFetching } = useDashboardQuery(params);
     const stats = data?.data?.stats;
@@ -105,6 +129,9 @@ export function AnalyticsOverviewPage() {
                     { value: '30d', label: 'Last 30 Days' },
                     { value: 'all', label: 'All Time' },
                 ]},
+                ...(isSuperAdmin
+                    ? [{ id: 'client', label: 'Client', type: 'select', value: selectedClient, onChange: handleClientChange, options: clientOptions }]
+                    : []),
                 { id: 'service', label: 'Service', type: 'select', value: service, onChange: setService, options: serviceOptions },
             ]} />
             <StatsGrid stats={stats} recentActivity={recentActivity} showPercentiles />
