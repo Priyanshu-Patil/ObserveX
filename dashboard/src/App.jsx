@@ -149,6 +149,13 @@ function AuthGate() {
                     {/* RESET PASSWORD */}
                     <Route path="/reset-password" element={<ResetPasswordPage />} />
 
+                    {/* REDIRECT PROTECTED PATHS TO LANDING HOMEPAGE WHEN UNAUTHENTICATED */}
+                    <Route path="/client/*" element={<Navigate to="/" replace />} />
+                    <Route path="/analytics/*" element={<Navigate to="/" replace />} />
+                    <Route path="/admin/*" element={<Navigate to="/" replace />} />
+                    <Route path="/settings" element={<Navigate to="/" replace />} />
+                    <Route path="/activity" element={<Navigate to="/" replace />} />
+
                     {/* 404 NOT FOUND */}
                     <Route path="/404" element={<NotFoundPage />} />
 
@@ -164,11 +171,13 @@ function AppWithProviders() {
     const queryClient = useQueryClient();
     const navigate = useNavigate();
 
+    const handleUnauthorized = useCallback(() => {
+        queryClient.clear();
+        navigate('/', { replace: true });
+    }, [queryClient, navigate]);
+
     return (
-        <AuthProvider onUnauthorized={() => {
-            queryClient.clear();
-            navigate('/', { replace: true });
-        }}>
+        <AuthProvider onUnauthorized={handleUnauthorized}>
             <AuthGate />
         </AuthProvider>
     );
