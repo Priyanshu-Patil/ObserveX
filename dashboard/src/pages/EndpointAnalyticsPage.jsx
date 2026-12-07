@@ -89,6 +89,7 @@ function InsightCard({ title, icon: Icon, items, type, onSelect }) {
                 className={styles.insightItem}
                 onClick={() => onSelect(endpoint)}
                 title="Click to view details"
+                aria-label={`View details for ${endpoint.method} ${endpoint.endpoint}`}
               >
                 <div className={styles.insightLeft}>
                   <span className={styles.rankPill}>#{index + 1}</span>

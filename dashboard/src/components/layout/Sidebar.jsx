@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "../../lib/utils";
 import { useAuth } from "../../contexts/AuthContext";
 import {
@@ -19,6 +19,7 @@ import { usePwa } from "../../contexts/PwaContext";
 import styles from "../../styles/modules/layout/Sidebar.module.scss";
 
 function NavSection({ title, items, onClose }) {
+  const location = useLocation();
   return (
     <div className={styles.navSection}>
       {title && <p className={styles.sectionTitle}>{title}</p>}
@@ -27,14 +28,17 @@ function NavSection({ title, items, onClose }) {
           const Icon = item.icon;
           return (
             <NavLink
-              key={item.href}
+              key={`${item.title}-${item.href}`}
               to={item.href}
               end={item.end}
               viewTransition
               onClick={onClose}
-              className={({ isActive }) =>
-                cn(styles.navLink, isActive && styles.active)
-              }
+              className={({ isActive }) => {
+                const active = item.matchActive
+                  ? item.matchActive(location.pathname)
+                  : isActive;
+                return cn(styles.navLink, active && styles.active);
+              }}
             >
               <Icon aria-hidden="true" />
               <div className={styles.navItem}>
@@ -92,14 +96,23 @@ export function Sidebar({ isOpen, onClose, onOpenRegisterModal }) {
       ]
     : [];
 
+  const location = useLocation();
+  const matchedClientId = location.pathname.match(/^\/admin\/clients\/([0-9a-fA-F]{24})/)?.[1];
+
   const apiKeysHref = isSuperAdmin
-    ? "/admin/clients"
+    ? (matchedClientId ? `/admin/clients/${matchedClientId}/api-keys` : "/admin/clients")
     : clientId
       ? `/admin/clients/${clientId}/api-keys`
       : "/settings";
 
   const bottomItems = [
-    { title: "API Keys", href: apiKeysHref, icon: Key, end: true },
+    {
+      title: "API Keys",
+      href: apiKeysHref,
+      icon: Key,
+      end: true,
+      matchActive: (pathname) => /\/api-keys$/.test(pathname),
+    },
     { title: "Activity Logs", href: "/activity", icon: ScrollText, end: true },
     { title: "Documentation", href: "/docs", icon: BookOpen, end: true },
     { title: "Settings", href: "/settings", icon: Settings, end: true },

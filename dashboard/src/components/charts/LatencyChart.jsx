@@ -27,7 +27,7 @@ export function LatencyChart({ data }) {
                 formatter: (v) => `${v.toFixed(0)}ms`,
             },
         },
-        colors: ['#f59e0b', '#10b981'],
+        colors: ['#38bdf8', '#f59e0b'],
         tooltip: {
             theme: chart.tooltipTheme,
             y: { formatter: (v) => `${v.toFixed(2)}ms` },
@@ -35,7 +35,7 @@ export function LatencyChart({ data }) {
         legend: { labels: { colors: chart.labelColor } },
         markers: {
             size: 4,
-            colors: ['#f59e0b', '#10b981'],
+            colors: ['#38bdf8', '#f59e0b'],
             strokeWidth: 2,
             strokeColors: chart.strokeColor,
             hover: { size: 6 },

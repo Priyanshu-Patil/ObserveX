@@ -1,15 +1,25 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Download, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { useDashboardQuery } from '../hooks/useDashboardQuery';
 import { clientApi } from '../api/api';
 import { useAuth } from '../contexts/AuthContext';
 import { PageHeader } from '../components/ui/PageHeader';
 import { FilterPanel } from '../components/ui/FilterPanel';
 import { Button } from '../components/ui/Button';
+import { ExportMenu } from '../components/ui/ExportMenu';
 import { PageStatus } from '../components/ui/PageStatus';
 import StatsGrid from '../components/StatsGrid';
-import { ApiHitsChart, StatusDistributionChart, LatencyChart } from '../components/charts';
+import {
+    ApiHitsChart,
+    EndpointPerformanceChart,
+    LatencyChart,
+    ServiceTrafficChart,
+    StatusDistributionChart,
+    TrafficTrendChart,
+} from '../components/charts';
+import { AnalyticsDetailsSection } from '../components/analytics/AnalyticsDetailsSection';
+import { buildAnalyticsMarkdown, downloadFile } from '../lib/exportReport';
 import { useToast } from '../contexts/ToastContext';
 import styles from '../styles/modules/pages/PageComponents.module.scss';
 import MetaTags from '../components/MetaTags';
@@ -65,6 +75,8 @@ export function AnalyticsOverviewPage() {
     const { data, isPending, error, refetch, isFetching } = useDashboardQuery(params);
     const stats = data?.data?.stats;
     const recentActivity = data?.data?.recentActivity ?? [];
+    const topEndpoints = data?.data?.topEndpoints ?? [];
+    const services = data?.data?.services ?? [];
 
     const serviceOptions = useMemo(() => {
         const rawServices = data?.data?.services;
@@ -85,16 +97,42 @@ export function AnalyticsOverviewPage() {
         p95Latency: recentActivity.map((a) => parseFloat(a.maxLatency) || (parseFloat(a.avgLatency) || 0) * 1.5),
     }), [recentActivity]);
 
-    const handleExport = () => {
+    const endpointVolumeData = useMemo(() => {
+        const top = topEndpoints.slice(0, 8);
+        return {
+            endpoints: top.map((e) => `${e.method} ${e.endpoint}`),
+            hits: top.map((e) => Number(e.totalHits) || 0),
+        };
+    }, [topEndpoints]);
+
+    const handleExportJson = () => {
         if (!stats) return;
-        const blob = new Blob([JSON.stringify({ stats, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `analytics-${Date.now()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        toast('Analytics exported', 'success');
+        downloadFile(
+            JSON.stringify({
+                stats,
+                services,
+                topEndpoints,
+                recentActivity,
+                exportedAt: new Date().toISOString(),
+            }, null, 2),
+            `analytics-${Date.now()}.json`,
+            'application/json'
+        );
+        toast('Analytics exported as JSON', 'success');
+    };
+
+    const handleExportMarkdown = () => {
+        if (!stats) return;
+        const md = buildAnalyticsMarkdown({
+            stats,
+            services,
+            topEndpoints,
+            recentActivity,
+            dateRange,
+            service,
+        });
+        downloadFile(md, `analytics-report-${Date.now()}.md`, 'text/markdown;charset=utf-8');
+        toast('Analytics exported as Markdown', 'success');
     };
 
     if (isPending || error) {
@@ -118,7 +156,11 @@ export function AnalyticsOverviewPage() {
                         <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
                             <RefreshCw size={16} className={isFetching ? styles.iconSm : ''} style={isFetching ? { animation: 'spin 1s linear infinite' } : undefined} /> Refresh
                         </Button>
-                        <Button variant="outline" onClick={handleExport}><Download size={16} /> Export</Button>
+                        <ExportMenu
+                            disabled={!stats}
+                            onExportJson={handleExportJson}
+                            onExportMarkdown={handleExportMarkdown}
+                        />
                     </>
                 }
             />
@@ -139,7 +181,26 @@ export function AnalyticsOverviewPage() {
                 <ApiHitsChart stats={stats} />
                 <StatusDistributionChart data={{ labels: ['Success (2xx)', 'Errors (4xx/5xx)'], values: [stats?.successHits ?? 0, stats?.errorHits ?? 0] }} />
             </div>
-            {latencyData.avgLatency.length > 0 && <LatencyChart data={latencyData} />}
+            {(recentActivity.length > 0 || latencyData.avgLatency.length > 0) && (
+                <div className={styles.gridTwoCols}>
+                    {recentActivity.length > 0 && <TrafficTrendChart recentActivity={recentActivity} />}
+                    {latencyData.avgLatency.length > 0 && <LatencyChart data={latencyData} />}
+                </div>
+            )}
+            {topEndpoints.length > 0 && (
+                <div className={styles.gridTwoCols}>
+                    <ServiceTrafficChart topEndpoints={topEndpoints} />
+                    <EndpointPerformanceChart data={endpointVolumeData} />
+                </div>
+            )}
+            <AnalyticsDetailsSection
+                stats={stats}
+                topEndpoints={topEndpoints}
+                recentActivity={recentActivity}
+                services={services}
+                dateRange={dateRange}
+                isSuperAdmin={isSuperAdmin}
+            />
         </div>
     );
 }

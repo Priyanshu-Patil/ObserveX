@@ -186,7 +186,9 @@ export function RegisterUserModal({ open, onClose }) {
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close registration modal"
             style={{
               background: "transparent",
               border: "none",
@@ -303,6 +305,7 @@ export function RegisterUserModal({ open, onClose }) {
                   type="button"
                   className={styles.eyeToggle}
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff /> : <Eye />}
                 </button>

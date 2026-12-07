@@ -154,7 +154,6 @@ export function SettingsPage() {
                                     <Button
                                         type="submit"
                                         disabled={updatingPassword || !currentPassword || !newPassword}
-                                        style={{ borderRadius: '0.75rem' }}
                                     >
                                         {updatingPassword ? 'Updating Password...' : 'Update Password'}
                                     </Button>
@@ -273,6 +272,8 @@ export function SettingsPage() {
                                 key={tab.id}
                                 type="button"
                                 className={`${styles.sidebarBtn} ${isActive ? styles.activeSidebarBtn : ''}`}
+                                aria-label={`Open ${tab.label} settings`}
+                                aria-current={isActive ? 'page' : undefined}
                                 onClick={() => setActiveTab(tab.id)}
                             >
                                 <Icon size={18} />

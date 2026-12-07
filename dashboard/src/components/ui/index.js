@@ -22,6 +22,7 @@ export { StatusBadge } from './StatusBadge';
 export { ChartCard } from './ChartCard';
 export { ActivityTimeline } from './ActivityTimeline';
 export { ApiKeyCard } from './ApiKeyCard';
+export { ExportMenu } from './ExportMenu';
 export { DeleteClientModal } from './DeleteClientModal';
 export { default as SpecularButton } from './SpecularButton';
 export {

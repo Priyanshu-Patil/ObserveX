@@ -1,17 +1,17 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Key, BarChart3, UserPlus } from 'lucide-react';
+import { Key, BarChart3, UserPlus, ChevronRight } from 'lucide-react';
 import { useDashboardQuery } from '../hooks/useDashboardQuery';
 import { useAuth } from '../contexts/AuthContext';
 import { PageHeader } from '../components/ui/PageHeader';
 import StatsGrid from '../components/StatsGrid';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
-import { Button } from '../components/ui/Button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card';
 import { PageStatus } from '../components/ui/PageStatus';
 import { ActivityTimeline } from '../components/ui/ActivityTimeline';
 import TopEndpoints from '../components/TopEndpoints';
 import { ApiHitsChart } from '../components/charts';
 import styles from '../styles/modules/pages/PageComponents.module.scss';
+import dashStyles from '../styles/modules/pages/ClientDashboard.module.scss';
 import MetaTags from '../components/MetaTags';
 
 
@@ -57,12 +57,62 @@ export function ClientDashboardPage() {
             <div className={styles.gridTwoCols}>
                 <ApiHitsChart stats={stats} />
                 <Card className={styles.sectionCard}>
-                    <CardHeader><CardTitle>Quick Actions</CardTitle></CardHeader>
-                    <CardContent style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                        <Button variant="outline" className={styles.fullWidthBtn} onClick={() => navigate(apiKeysPath)}><Key size={16} /> Generate API Key</Button>
-                        <Button variant="outline" className={styles.fullWidthBtn} onClick={() => navigate('/analytics')}><BarChart3 size={16} /> View Analytics</Button>
+                    <CardHeader>
+                        <CardTitle>Quick Actions</CardTitle>
+                        <CardDescription>Jump directly to common workflows</CardDescription>
+                    </CardHeader>
+                    <CardContent className={dashStyles.quickActionsList}>
+                        <button
+                            type="button"
+                            className={dashStyles.actionTile}
+                            onClick={() => navigate(apiKeysPath)}
+                        >
+                            <div className={dashStyles.actionLeft}>
+                                <span className={`${dashStyles.actionOrb} ${dashStyles.orbBlue}`} aria-hidden="true">
+                                    <Key size={17} />
+                                </span>
+                                <div className={dashStyles.actionText}>
+                                    <strong>Generate API Key</strong>
+                                    <span>Create or rotate SDK ingestion credentials</span>
+                                </div>
+                            </div>
+                            <ChevronRight size={17} className={dashStyles.actionArrow} aria-hidden="true" />
+                        </button>
+
+                        <button
+                            type="button"
+                            className={dashStyles.actionTile}
+                            onClick={() => navigate('/analytics')}
+                        >
+                            <div className={dashStyles.actionLeft}>
+                                <span className={`${dashStyles.actionOrb} ${dashStyles.orbEmerald}`} aria-hidden="true">
+                                    <BarChart3 size={17} />
+                                </span>
+                                <div className={dashStyles.actionText}>
+                                    <strong>View Analytics</strong>
+                                    <span>Inspect traffic, latency, and error trends</span>
+                                </div>
+                            </div>
+                            <ChevronRight size={17} className={dashStyles.actionArrow} aria-hidden="true" />
+                        </button>
+
                         {isSuperAdmin && (
-                            <Button variant="outline" className={styles.fullWidthBtn} onClick={() => navigate('/admin/clients')}><UserPlus size={16} /> Manage Clients</Button>
+                            <button
+                                type="button"
+                                className={dashStyles.actionTile}
+                                onClick={() => navigate('/admin/clients')}
+                            >
+                                <div className={dashStyles.actionLeft}>
+                                    <span className={`${dashStyles.actionOrb} ${dashStyles.orbIndigo}`} aria-hidden="true">
+                                        <UserPlus size={17} />
+                                    </span>
+                                    <div className={dashStyles.actionText}>
+                                        <strong>Manage Clients</strong>
+                                        <span>Onboard organizations and configure access</span>
+                                    </div>
+                                </div>
+                                <ChevronRight size={17} className={dashStyles.actionArrow} aria-hidden="true" />
+                            </button>
                         )}
                     </CardContent>
                 </Card>

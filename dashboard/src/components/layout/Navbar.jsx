@@ -58,7 +58,11 @@ export function Navbar() {
             <Link to="/docs" viewTransition>Documentation</Link>
           </li>
           <li className={styles.navDropdownContainer}>
-            <button className={styles.navDropdownTrigger}>
+            <button
+              type="button"
+              className={styles.navDropdownTrigger}
+              aria-label="Explore pages"
+            >
               Explore <ChevronDown size={14} className={styles.dropdownChevron} />
             </button>
             <div className={styles.navDropdownMenu}>
@@ -72,23 +76,29 @@ export function Navbar() {
         <div className={styles.navActions}>
           {!isInstalled && (
             <button
-              className={styles.navSignIn}
+              type="button"
+              className={styles.navInstall}
               onClick={installPwa}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-              }}
               aria-label="Install ObserveX App"
             >
-              <Download size={14} />
+              <Download size={13} aria-hidden="true" />
               <span>Install App</span>
             </button>
           )}
-          <button className={styles.navSignIn} onClick={() => navigate("/login", { viewTransition: true })}>
+          <button
+            type="button"
+            className={styles.navSignIn}
+            aria-label="Log in to ObserveX"
+            onClick={() => navigate("/login", { viewTransition: true })}
+          >
             Login
           </button>
-          <button className={styles.navRegister} onClick={goOnboard}>
+          <button
+            type="button"
+            className={styles.navRegister}
+            aria-label="Get started with ObserveX"
+            onClick={goOnboard}
+          >
             Get Started →
           </button>
         </div>

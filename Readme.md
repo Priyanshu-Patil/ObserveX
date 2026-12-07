@@ -50,7 +50,9 @@
 - **🛡️ Resilient Fallback Design**: Ensures that if database updates fail, raw records are protected, and client applications receive non-blocking immediate feedback.
 - **⏱️ Circuit Breaking & Retries**: Employs exponential backoff, jitter, and circuit breaker patterns to survive high load and transient queue downtime.
 - **🔑 Granular API Key Management**: Multi-tenant key scopes including environments, allowed IP/origins, service limits, and permissions.
-- **📊 Interactive Dashboards**: Real-time traffic, latency, and status charts using React, TanStack Query, and ApexCharts.
+- **📊 Interactive Dashboards & Insights**: Real-time traffic, latency, service reliability, and status charts using React, TanStack Query, and ApexCharts, paired with operational hotspot summaries and searchable service/endpoint/time-bucket breakdowns.
+- **🔔 Live Telemetry Notifications**: Real-time header alerts for error-rate spikes, failing endpoints, and high latency with persistent read/dismiss state.
+- **📄 Markdown & JSON Report Exports**: Export analytics summaries and activity audit logs as formatted Markdown (`.md`) reports or raw `.json` payloads.
 - **📱 Progressive Web App (PWA) & Mobile Native**: Installable on iOS, Android, and Desktop with offline caching, mobile safe-area calibration, tactile haptic feedback, and network monitoring via Capacitor.
 
 
@@ -637,10 +639,14 @@ Defined in [App.jsx](dashboard/src/App.jsx).
   - `/docs` -> [DocumentationPage.jsx](dashboard/src/pages/DocumentationPage.jsx): Integration SDK guides and quickstart commands.
 
 ### 📈 Visualization Dashboards
-Recharts and ApexCharts are initialized dynamically inside components:
-- [ApiHitsChart.jsx](dashboard/src/components/charts/ApiHitsChart.jsx): Chronological traffic volumes showing hit-to-error ratios.
-- [LatencyChart.jsx](dashboard/src/components/charts/LatencyChart.jsx): Min/Max/Avg response times over time.
-- [StatusDistributionChart.jsx](dashboard/src/components/charts/StatusDistributionChart.jsx): Breakdown of response statuses (2xx, 3xx, 4xx, 5xx).
+ApexCharts components are initialized dynamically inside the dashboard using a unified theme hook:
+- [ApiHitsChart.jsx](dashboard/src/components/charts/ApiHitsChart.jsx): Total, success, and error hit summary.
+- [StatusDistributionChart.jsx](dashboard/src/components/charts/StatusDistributionChart.jsx): Breakdown of successful vs failed response statuses.
+- [TrafficTrendChart.jsx](dashboard/src/components/charts/TrafficTrendChart.jsx): Stacked area timeline of success vs error hits across time buckets.
+- [LatencyChart.jsx](dashboard/src/components/charts/LatencyChart.jsx): Average and P95 response times over time.
+- [ServiceTrafficChart.jsx](dashboard/src/components/charts/ServiceTrafficChart.jsx): Top services split by successful vs failed requests.
+- [EndpointPerformanceChart.jsx](dashboard/src/components/charts/EndpointPerformanceChart.jsx): Top endpoints ranked by request volume.
+- [AnalyticsDetailsSection.jsx](dashboard/src/components/analytics/AnalyticsDetailsSection.jsx): Operational health summary, hotspot callouts, and tabbed Service, Endpoint/Method, and Time-Bucket Log tables.
 
 ### 📱 Progressive Web App (PWA) & Mobile Architecture
 ObserveX provides a production-grade Progressive Web App experience designed for instant load times, offline resilience, and installability across mobile and desktop devices.

@@ -173,6 +173,7 @@ function Sidebar({
           <input
             type="text"
             placeholder="Search docs or APIs..."
+            aria-label="Search documentation or APIs"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
           />
@@ -182,6 +183,7 @@ function Sidebar({
               className={styles.searchClearBtn}
               onClick={onClearSearch}
               title="Clear search"
+              aria-label="Clear documentation search"
             >
               <X size={14} />
             </button>
@@ -1864,6 +1866,7 @@ export function DocumentationPage() {
           type="button"
           className={styles.mobileMenuBtn}
           onClick={() => setMobileMenuOpen(true)}
+          aria-label="Open documentation navigation"
         >
           <Menu size={16} />
           <span>Docs Menu</span>

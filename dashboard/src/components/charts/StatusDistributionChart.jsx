@@ -7,14 +7,21 @@ import styles from '../../styles/modules/charts/Charts.module.scss';
 export function StatusDistributionChart({ data }) {
     const chart = useChartTheme();
 
+    const palette = useMemo(() => {
+        const count = data?.labels?.length ?? 3;
+        return count <= 2 ? ['#10b981', '#f43f5e'] : ['#10b981', '#f59e0b', '#f43f5e'];
+    }, [data?.labels?.length]);
+
     const options = useMemo(() => ({
         chart: { type: 'donut', background: 'transparent' },
         theme: { mode: chart.mode },
         labels: data?.labels ?? ['Success', 'Client Error', 'Server Error'],
-        colors: ['#10b981', '#f59e0b', '#ef4444'],
+        colors: palette,
+        stroke: { width: 2, colors: [chart.strokeColor] },
         dataLabels: {
             enabled: true,
-            style: { fontSize: '14px', fontWeight: 'bold' },
+            style: { fontSize: '13px', fontWeight: '600' },
+            dropShadow: { enabled: false },
         },
         plotOptions: {
             pie: {
@@ -46,7 +53,7 @@ export function StatusDistributionChart({ data }) {
             theme: chart.tooltipTheme,
             y: { formatter: (v) => `${Number(v).toLocaleString()} requests` },
         },
-    }), [data?.labels, chart.mode, chart.labelColor, chart.tooltipTheme]);
+    }), [data?.labels, palette, chart.mode, chart.labelColor, chart.tooltipTheme, chart.strokeColor]);
 
     const series = useMemo(() => data?.values ?? [], [data?.values]);
 

@@ -25,6 +25,7 @@ export function UserMenu({ onLogout }) {
                 type="button"
                 className={styles.trigger}
                 onClick={() => setOpen(!open)}
+                aria-label={`User menu for ${user?.username ?? 'User'}`}
                 aria-expanded={open}
                 aria-haspopup="true"
             >
@@ -45,7 +46,13 @@ export function UserMenu({ onLogout }) {
                     <Link to="/settings" viewTransition className={styles.dropdownItem} role="menuitem" onClick={() => setOpen(false)}>
                         <User size={16} aria-hidden="true" /> Profile
                     </Link>
-                    <button type="button" className={styles.dropdownItem} role="menuitem" onClick={() => { setOpen(false); onLogout?.(); }}>
+                    <button
+                        type="button"
+                        className={styles.dropdownItem}
+                        role="menuitem"
+                        aria-label="Sign out"
+                        onClick={() => { setOpen(false); onLogout?.(); }}
+                    >
                         <LogOut size={16} aria-hidden="true" /> Log out
                     </button>
                 </div>

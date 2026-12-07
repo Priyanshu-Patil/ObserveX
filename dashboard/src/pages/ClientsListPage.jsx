@@ -236,7 +236,7 @@ export function ClientsListPage() {
                 actions={
                     <Button
                         onClick={() => navigate('/admin/clients/create')}
-                        style={{ borderRadius: '0.75rem', gap: '0.45rem' }}
+                        style={{ gap: '0.45rem' }}
                     >
                         <Plus size={16} />
                         Create Client

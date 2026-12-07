@@ -28,7 +28,18 @@ export function ApiHitsChart({ stats }) {
         yaxis: {
             labels: { style: { colors: chart.labelColor } },
         },
-        colors: ['#8b5cf6', '#22c55e', '#ef4444'],
+        colors: ['#3b82f6', '#10b981', '#f43f5e'],
+        fill: {
+            type: 'gradient',
+            gradient: {
+                shade: chart.mode,
+                type: 'vertical',
+                shadeIntensity: 0.25,
+                opacityFrom: 0.95,
+                opacityTo: 0.75,
+                stops: [0, 100],
+            },
+        },
         legend: { show: false },
         tooltip: { theme: chart.tooltipTheme },
     }), [chart.mode, chart.labelColor, chart.gridColor, chart.tooltipTheme]);

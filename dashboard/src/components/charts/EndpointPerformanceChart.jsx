@@ -17,14 +17,15 @@ export function EndpointPerformanceChart({ data }) {
         plotOptions: {
             bar: {
                 horizontal: true,
-                borderRadius: 8,
+                borderRadius: 6,
+                barHeight: '58%',
                 dataLabels: { position: 'top' },
             },
         },
         dataLabels: {
             enabled: true,
-            offsetX: 30,
-            style: { fontSize: '12px', colors: [chart.labelColor] },
+            offsetX: 6,
+            style: { fontSize: '11px', colors: [chart.labelColor] },
             formatter: (v) => Number(v).toLocaleString(),
         },
         grid: { borderColor: chart.gridColor, strokeDashArray: 4 },
@@ -33,9 +34,20 @@ export function EndpointPerformanceChart({ data }) {
             labels: { style: { colors: chart.labelColor } },
         },
         yaxis: {
-            labels: { style: { colors: chart.labelColor } },
+            labels: { style: { colors: chart.labelColor, fontSize: '11px' } },
         },
-        colors: ['#8b5cf6'],
+        colors: ['#3b82f6'],
+        fill: {
+            type: 'gradient',
+            gradient: {
+                shade: chart.mode,
+                type: 'horizontal',
+                shadeIntensity: 0.2,
+                opacityFrom: 0.95,
+                opacityTo: 0.78,
+                stops: [0, 100],
+            },
+        },
         tooltip: { theme: chart.tooltipTheme },
     }), [data?.endpoints, chart.mode, chart.labelColor, chart.gridColor, chart.tooltipTheme]);
 

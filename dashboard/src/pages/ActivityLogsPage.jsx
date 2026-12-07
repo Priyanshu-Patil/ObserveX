@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { 
-  Download, Search, Shield, KeyRound, User, Clock, 
+  Search, Shield, KeyRound, User, Clock, 
   Activity, ArrowUpRight, CheckCircle2, AlertTriangle, 
   Terminal, Server, Cpu 
 } from 'lucide-react';
@@ -9,7 +9,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Modal } from '../components/ui/ConfirmationModal';
 import { Button } from '../components/ui/Button';
+import { ExportMenu } from '../components/ui/ExportMenu';
 import { PageStatus } from '../components/ui/PageStatus';
+import { buildActivityLogsMarkdown, downloadFile } from '../lib/exportReport';
 import { useDebounce } from '../hooks/useDebounce';
 import { useToast } from '../contexts/ToastContext';
 import styles from '../styles/modules/pages/ActivityLogs.module.scss';
@@ -115,15 +117,19 @@ export function ActivityLogsPage() {
 
     const visibleEvents = filteredEvents.slice(0, visibleCount);
 
-    const handleExport = () => {
-        const blob = new Blob([JSON.stringify(allEvents, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `observex-activity-logs-${Date.now()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        toast('Activity logs exported successfully', 'success');
+    const handleExportJson = () => {
+        downloadFile(
+            JSON.stringify(allEvents, null, 2),
+            `observex-activity-logs-${Date.now()}.json`,
+            'application/json'
+        );
+        toast('Activity logs exported as JSON', 'success');
+    };
+
+    const handleExportMarkdown = () => {
+        const md = buildActivityLogsMarkdown(allEvents);
+        downloadFile(md, `observex-activity-logs-${Date.now()}.md`, 'text/markdown;charset=utf-8');
+        toast('Activity logs exported as Markdown', 'success');
     };
 
     if (isPending || error) {
@@ -143,9 +149,11 @@ export function ActivityLogsPage() {
                 description="Audit trail of platform and API events"
                 breadcrumbs={[{ label: 'Home', href: '/client/dashboard' }, { label: 'Activity' }]}
                 actions={
-                    <Button variant="outline" onClick={handleExport} style={{ borderRadius: '1rem', gap: '0.5rem' }}>
-                        <Download size={16} /> Export JSON
-                    </Button>
+                    <ExportMenu
+                        disabled={allEvents.length === 0}
+                        onExportJson={handleExportJson}
+                        onExportMarkdown={handleExportMarkdown}
+                    />
                 }
             />
 
@@ -239,6 +247,8 @@ export function ActivityLogsPage() {
                                 key={type.value}
                                 type="button"
                                 className={`${styles.pillButton} ${isActive ? styles.activePill : ''}`}
+                                aria-label={`Filter by ${type.label} (${count} events)`}
+                                aria-pressed={isActive}
                                 onClick={() => {
                                     setEventType(type.value);
                                     setVisibleCount(20);
@@ -345,7 +355,7 @@ export function ActivityLogsPage() {
 
             {visibleCount < filteredEvents.length && (
                 <div style={{ textAlign: 'center', marginTop: '1rem' }}>
-                    <Button variant="outline" onClick={() => setVisibleCount((c) => c + 20)} style={{ borderRadius: '1rem' }}>
+                    <Button variant="outline" onClick={() => setVisibleCount((c) => c + 20)}>
                         Load More Logs
                     </Button>
                 </div>

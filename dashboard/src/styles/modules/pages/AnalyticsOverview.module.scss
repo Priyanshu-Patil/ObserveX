@@ -1,0 +1,335 @@
+.detailsRoot {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.insightsPanel {
+  border: 1px solid hsl(var(--border) / 0.55);
+  border-radius: 0.875rem;
+  background: hsl(var(--card) / 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overflow: hidden;
+}
+
+.insightsHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid hsl(var(--border) / 0.45);
+}
+
+.insightsTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+
+  h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: hsl(var(--foreground));
+  }
+
+  p {
+    margin: 0.125rem 0 0;
+    font-size: 0.78rem;
+    color: hsl(var(--muted-foreground));
+  }
+}
+
+.insightsIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: hsl(var(--primary) / 0.12);
+  color: hsl(var(--primary));
+  flex-shrink: 0;
+}
+
+.headerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.windowTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+  background: hsl(var(--background) / 0.6);
+  border: 1px solid hsl(var(--border) / 0.5);
+}
+
+.insightsList {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  padding: 1rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.875rem;
+    padding: 1.125rem 1.25rem;
+  }
+}
+
+.insightRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.95rem 1rem;
+  border-radius: 0.75rem;
+  background: hsl(var(--background) / 0.45);
+  border: 1px solid hsl(var(--border) / 0.45);
+}
+
+.insightTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.insightLabelGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.insightRowIcon {
+  color: hsl(var(--primary));
+  flex-shrink: 0;
+}
+
+.insightLabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+}
+
+.insightDetail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.insightSubtle {
+  font-size: 0.76rem;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.35;
+}
+
+.insightValue {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: hsl(var(--foreground));
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.breakdownPanel {
+  border: 1px solid hsl(var(--border) / 0.55);
+  border-radius: 0.875rem;
+  background: hsl(var(--card) / 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 1rem;
+
+  @media (min-width: 640px) {
+    padding: 1.125rem 1.25rem;
+  }
+}
+
+.breakdownHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.breakdownTitle {
+  h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+
+  p {
+    margin: 0.125rem 0 0;
+    font-size: 0.78rem;
+    color: hsl(var(--muted-foreground));
+  }
+}
+
+.quickLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.quickLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background) / 0.65);
+  border: 1px solid hsl(var(--border) / 0.6);
+  text-decoration: none;
+  transition: border-color 150ms ease, background 150ms ease;
+
+  &:hover {
+    border-color: hsl(var(--primary) / 0.6);
+    background: hsl(var(--primary) / 0.08);
+  }
+}
+
+.tabToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
+}
+
+.searchWrap {
+  width: 100%;
+
+  @media (min-width: 640px) {
+    max-width: 20rem;
+  }
+}
+
+.toolbarSummary {
+  font-size: 0.78rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.methodStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border-radius: 0.625rem;
+  background: hsl(var(--background) / 0.5);
+  border: 1px solid hsl(var(--border) / 0.45);
+}
+
+.methodItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.625rem;
+  border-radius: 0.5rem;
+  background: hsl(var(--card) / 0.7);
+  border: 1px solid hsl(var(--border) / 0.4);
+  font-size: 0.78rem;
+}
+
+.methodBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.125rem 0.45rem;
+  border-radius: 0.375rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid transparent;
+}
+
+.methodStats {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+
+  strong {
+    color: hsl(var(--foreground));
+    font-weight: 600;
+  }
+}
+
+.endpointCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 14rem;
+
+  @media (min-width: 640px) {
+    max-width: 24rem;
+  }
+}
+
+.endpointCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  color: hsl(var(--foreground));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shareCell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 7rem;
+}
+
+.shareTrack {
+  flex: 1;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: hsl(var(--border) / 0.45);
+  overflow: hidden;
+}
+
+.shareFill {
+  height: 100%;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+}
+
+.sharePct {
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+  min-width: 2.75rem;
+  text-align: right;
+}
+
+.monoText {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+}
