@@ -53,6 +53,7 @@
 - **📊 Interactive Dashboards & Insights**: Real-time traffic, latency, service reliability, and status charts using React, TanStack Query, and ApexCharts, paired with operational hotspot summaries and searchable service/endpoint/time-bucket breakdowns.
 - **🔔 Live Telemetry Notifications**: Real-time header alerts for error-rate spikes, failing endpoints, and high latency with persistent read/dismiss state.
 - **📄 Markdown & JSON Report Exports**: Export analytics summaries and activity audit logs as formatted Markdown (`.md`) reports or raw `.json` payloads.
+- **🤖 Model Context Protocol (MCP) Server**: Native Streamable HTTP (`POST /mcp`) integration with OAuth 2.1 + PKCE, SHA-256 hashed tokens, 10 read-only monitoring tools, 5 resources, 3 prompts, and strict workspace isolation for Antigravity, Cursor, Claude, ChatGPT, Windsurf, VS Code, Zed, and Cline.
 - **📱 Progressive Web App (PWA) & Mobile Native**: Installable on iOS, Android, and Desktop with offline caching, mobile safe-area calibration, tactile haptic feedback, and network monitoring via Capacitor.
 
 
@@ -74,6 +75,7 @@ ObserveX leverages a robust modern polyglot tech stack to handle high-throughput
 | **TanStack React Query** | Frontend State Sync | `^5.8.4` | Powerful data fetching, caching, and server-state synchronization |
 | **ApexCharts** | Data Visualization | `^5.3.6` | Interactive charting library for real-time latencies, hits, and status codes |
 | **Zod** | Schema Validation | `^4.3.6` | Type-safe schema validation for ingestion payloads and database models |
+| **MCP TypeScript SDK** | AI Protocol Layer | `1.32.2` | Official Model Context Protocol server & Streamable HTTP transport (`POST /mcp`) |
 | **Docker & Compose** | Containerization | - | Multi-container environment orchestration for databases and microservices |
 | **SASS** | CSS Preprocessor | `^1.94.2` | Modern styling for custom layout UI |
 | **Capacitor** | Native Mobile Runtime & Bridge | `^6.0.0` | Cross-platform hardware bridge (`@capacitor/network`, `@capacitor/haptics`, `@capacitor/app`) |
@@ -110,6 +112,7 @@ observex/
     │   │   ├── auth/        # Authentication, JWT logic & routes
     │   │   ├── client/      # Client and Tenant management
     │   │   ├── ingest/      # API hit ingestion gateway & routes
+    │   │   ├── mcp/         # Model Context Protocol server, OAuth 2.1, tools & management APIs
     │   │   └── processor/   # Background RabbitMQ consumer & PostgreSQL upserts
     │   ├── shared/          # Shared configuration and utilities
     │   │   ├── config/      # Shared environment configuration loaders
@@ -616,6 +619,14 @@ Defined in [analyticsRoutes.js](server/src/services/analytics/routes/analyticsRo
 - `GET /stats`: Aggregated summary statistics (hits, errors, latencies, counts).
 - `GET /dashboard`: Full dashboard payload combining overall stats, top endpoints list, and recent activity metrics.
 
+### 🤖 5. Model Context Protocol & Management (`/mcp` & `/api/integrations/mcp`)
+Defined in [mcpProtocolRoutes.js](server/src/services/mcp/routes/mcpProtocolRoutes.js) and [mcpManagementRoutes.js](server/src/services/mcp/routes/mcpManagementRoutes.js). See [docs/MCP/](docs/MCP/ARCHITECTURE.md) for the full reference.
+- `POST /mcp`: Official Streamable HTTP MCP endpoint (10 read-only tools, 5 resources, 3 prompts).
+- `GET /.well-known/oauth-protected-resource` & `/.well-known/oauth-authorization-server`: OAuth 2.1 discovery metadata.
+- `GET/POST /mcp/oauth/authorize`, `POST /mcp/oauth/token`, `POST /mcp/oauth/revoke`: OAuth 2.1 + PKCE (`S256`) authorization flow.
+- `GET /api/integrations/mcp/status`, `/tools`, `/usage`, `/activity`: Workspace MCP telemetry & catalog.
+- `GET/POST /api/integrations/mcp/tokens`, `DELETE /api/integrations/mcp/tokens/:tokenId`: Scoped MCP token lifecycle (`super_admin` / `client_admin`).
+
 ---
 
 ## 💻 Frontend Application & PWA
@@ -636,6 +647,8 @@ Defined in [App.jsx](dashboard/src/App.jsx).
   - `/admin/clients/:id` -> [ClientDetailsPage.jsx](dashboard/src/pages/ClientDetailsPage.jsx): Configuration settings for specific tenants.
   - `/admin/clients/:id/api-keys` -> [ApiKeysPage.jsx](dashboard/src/pages/ApiKeysPage.jsx): Key rotation and scoping controls.
   - `/activity` -> [ActivityLogsPage.jsx](dashboard/src/pages/ActivityLogsPage.jsx): Audit tracking page.
+  - `/integrations/mcp` -> [McpIntegrationPage.jsx](dashboard/src/pages/McpIntegrationPage.jsx): AI & MCP quick-connect setup, token management, and tool telemetry.
+  - `/mcp/oauth/authorize` -> [McpOAuthConsentPage.jsx](dashboard/src/pages/McpOAuthConsentPage.jsx): OAuth 2.1 + PKCE consent screen for remote AI clients.
   - `/docs` -> [DocumentationPage.jsx](dashboard/src/pages/DocumentationPage.jsx): Integration SDK guides and quickstart commands.
 
 ### 📈 Visualization Dashboards
@@ -800,6 +813,16 @@ SMTP_SECURE=false
 SMTP_USER=your_smtp_user
 SMTP_PASS=your_smtp_password
 EMAIL_FROM=ObserveX <notifications@observex.io>
+
+# Model Context Protocol (MCP)
+MCP_ENABLED=false
+MCP_TRANSPORT=streamable-http
+MCP_PUBLIC_URL=
+MCP_AUTH_MODE=oauth
+MCP_RATE_LIMIT=60
+MCP_MAX_DATE_RANGE_DAYS=90
+MCP_TOOL_TIMEOUT_MS=15000
+MCP_ALLOWED_ORIGINS=https://observe-x.vercel.app
 ```
 
 ### Dashboard (`dashboard/.env`)
