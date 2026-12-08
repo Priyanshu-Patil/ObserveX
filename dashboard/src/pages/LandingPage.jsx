@@ -30,6 +30,7 @@ import {
   CodeBlockFooter,
 } from "../components/ui/code-block";
 import SpecularButton from "../components/ui/SpecularButton";
+import Folder from "../components/ui/Folder";
 
 // ─── ANIMATION VARIANTS ───────────────────────────────────────────────────────
 
@@ -80,6 +81,62 @@ const slideFromRight = {
     transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
   },
 };
+
+// ─── MCP LANDING DATA ─────────────────────────────────────────────────────────
+
+const MCP_CLIENTS = [
+  { id: "antigravity", name: "Antigravity", logo: "/icons/ai/antigravity.svg" },
+  { id: "cursor", name: "Cursor", logo: "/icons/ai/cursor.svg" },
+  { id: "claude", name: "Claude", logo: "/icons/ai/claude.svg" },
+  { id: "chatgpt", name: "ChatGPT", logo: "/icons/ai/chatgpt.svg" },
+  { id: "windsurf", name: "Windsurf", logo: "/icons/ai/windsurf.svg" },
+  { id: "vscode", name: "VS Code", logo: "/icons/ai/vscode.svg" },
+  { id: "zed", name: "Zed", logo: "/icons/ai/zed.svg" },
+  { id: "cline", name: "Cline", logo: "/icons/ai/cline.svg" },
+];
+
+const MCP_FOLDER_CARDS = [
+  {
+    id: "overview",
+    tool: "get_overview_stats",
+    title: "Workspace Overview",
+    prompt: "Give me a monitoring summary of my workspace.",
+    metric: "184.9K hits",
+    sub: "0.41% err · 68ms",
+    bars: [42, 68, 55, 84, 76, 95, 88],
+    accent: "#2563eb",
+  },
+  {
+    id: "latency",
+    tool: "get_slowest_endpoints",
+    title: "Slowest Routes",
+    prompt: "Which endpoints had the highest latency today?",
+    metric: "412 ms",
+    sub: "/api/checkout",
+    bars: [92, 74, 58, 41, 29],
+    accent: "#f59e0b",
+  },
+  {
+    id: "errors",
+    tool: "get_error_breakdown",
+    title: "Error Breakdown",
+    prompt: "Why did API errors spike in the last 24 hours?",
+    metric: "142 errors",
+    sub: "502 (98) · 500 (44)",
+    bars: [18, 24, 15, 68, 45, 22, 14],
+    accent: "#ef4444",
+  },
+  {
+    id: "services",
+    tool: "list_services",
+    title: "Monitored Services",
+    prompt: "List all monitored services and their endpoint counts.",
+    metric: "6 services",
+    sub: "24 endpoints",
+    bars: [65, 80, 72, 90, 85, 78],
+    accent: "#10b981",
+  },
+];
 
 // ─── FAQ DATA ────────────────────────────────────────────────────────────────
 
@@ -647,7 +704,26 @@ export function LandingPage() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [openFaqId, setOpenFaqId] = useState("q1");
   const [selectedIntegrationId, setSelectedIntegrationId] = useState("express");
+  const [activeFolderCard, setActiveFolderCard] = useState(0);
+  const [isMobileMcp, setIsMobileMcp] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 640 : false
+  );
+  const [folderScale, setFolderScale] = useState(() =>
+    typeof window !== "undefined" ? (window.innerWidth < 640 ? 0.95 : window.innerWidth < 900 ? 1.1 : 1.3) : 1.3
+  );
   const [copiedInstallCmd, setCopiedInstallCmd] = useState(false);
+
+  useEffect(() => {
+    const updateScale = () => {
+      const mobile = window.innerWidth < 640;
+      setIsMobileMcp(mobile);
+      if (mobile) setFolderScale(0.95);
+      else if (window.innerWidth < 900) setFolderScale(1.1);
+      else setFolderScale(1.3);
+    };
+    window.addEventListener("resize", updateScale);
+    return () => window.removeEventListener("resize", updateScale);
+  }, []);
 
   const selectedIntegration =
     INTEGRATIONS_DATA.find((item) => item.id === selectedIntegrationId) ||
@@ -828,6 +904,168 @@ export function LandingPage() {
               </motion.div>
             ))}
           </motion.div>
+        </div>
+      </section>
+
+      {/* ── MCP INTEGRATION SHOWCASE ── */}
+      <section id="mcp" className={styles.integrationsSection}>
+        <div className={styles.integrationsInner} style={{ textAlign: "center" }}>
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false, amount: 0.2 }}
+            variants={fadeInUp}
+            className={styles.integrationsHeader}
+          >
+            <div className={styles.sectionLabel}>MODEL CONTEXT PROTOCOL</div>
+            <h2 className={styles.sectionTitle}>
+              ObserveX Now Has Its <span style={{ color: "#3b82f6" }}>Own MCP</span>
+            </h2>
+            <p className={styles.sectionSub} style={{ margin: "0 auto" }}>
+              Query live API traffic, latency, and errors directly from your AI assistant.
+            </p>
+
+            {/* Supported Clients */}
+            <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "0.6rem", marginTop: "1.35rem" }}>
+              {MCP_CLIENTS.map((client) => (
+                <div
+                  key={client.id}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.45rem",
+                    padding: "0.45rem 0.85rem",
+                    borderRadius: "999px",
+                    border: "1px solid hsl(var(--border) / 0.45)",
+                    background: "hsl(var(--card) / 0.5)",
+                    fontSize: "0.82rem",
+                    fontWeight: 600,
+                    color: "hsl(var(--foreground))",
+                  }}
+                >
+                  <img
+                    src={client.logo}
+                    alt={`${client.name} logo`}
+                    width={16}
+                    height={16}
+                    style={{ width: 16, height: 16, objectFit: "contain" }}
+                  />
+                  {client.name}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Interactive Classic Folder */}
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "1.75rem",
+              padding: isMobileMcp ? "3rem 0 1.25rem" : "2.75rem 0 1.5rem",
+            }}
+          >
+            <Folder
+              label="ObserveX MCP"
+              mode="flap"
+              variant="solid"
+              layout={isMobileMcp ? "stack" : "spread"}
+              color="#3b82f6"
+              paperColor="#ffffff"
+              size={folderScale}
+              theme="dark"
+              onItemClick={(_, idx) => setActiveFolderCard(idx)}
+            >
+              {MCP_FOLDER_CARDS.map((card) => (
+                <div
+                  key={card.id}
+                  style={{
+                    height: "100%",
+                    boxSizing: "border-box",
+                    padding: "14px",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    textAlign: "left",
+                    color: "#0f172a",
+                    background: "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
+                  }}
+                >
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "6px" }}>
+                      <span style={{ fontSize: "9px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", color: card.accent }}>
+                        {card.tool}
+                      </span>
+                      <span style={{ width: 6, height: 6, borderRadius: "999px", background: card.accent }} />
+                    </div>
+                    <div style={{ fontSize: "12px", fontWeight: 700, lineHeight: 1.2, color: "#0f172a" }}>
+                      {card.title}
+                    </div>
+                  </div>
+
+                  <div style={{ display: "flex", alignItems: "flex-end", gap: "4px", height: "44px", padding: "4px 0" }}>
+                    {card.bars.map((val, i) => (
+                      <span
+                        key={i}
+                        style={{
+                          flex: 1,
+                          height: `${val}%`,
+                          borderRadius: "3px",
+                          background: i === card.bars.length - 1 ? card.accent : `${card.accent}55`,
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: "6px" }}>
+                    <div style={{ fontSize: "13px", fontWeight: 800, color: "#0f172a", lineHeight: 1.1 }}>
+                      {card.metric}
+                    </div>
+                    <div style={{ fontSize: "9px", fontWeight: 500, color: "#64748b", marginTop: "2px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      {card.sub}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </Folder>
+
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.55rem", width: "100%", maxWidth: "100%" }}>
+              <div
+                style={{
+                  padding: isMobileMcp ? "0.4rem 0.8rem" : "0.45rem 0.9rem",
+                  borderRadius: isMobileMcp ? "14px" : "999px",
+                  border: "1px solid hsl(var(--border) / 0.45)",
+                  background: "hsl(var(--card) / 0.6)",
+                  fontSize: isMobileMcp ? "0.75rem" : "0.82rem",
+                  fontWeight: 500,
+                  lineHeight: 1.4,
+                  textAlign: "center",
+                  textWrap: "balance",
+                  color: "hsl(var(--foreground))",
+                  maxWidth: "100%",
+                }}
+              >
+                &ldquo;{MCP_FOLDER_CARDS[activeFolderCard]?.prompt}&rdquo;
+              </div>
+              <span
+                style={{
+                  fontSize: isMobileMcp ? "0.7rem" : "0.76rem",
+                  color: "hsl(var(--muted-foreground))",
+                  textAlign: "center",
+                  lineHeight: 1.4,
+                }}
+              >
+                Tap folder to open · Drag cards out · Tap any card to zoom
+              </span>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "center", marginTop: "0.75rem" }}>
+            <SpecularButton onClick={() => navigate("/login")}>
+              Connect MCP <ArrowRight size={15} />
+            </SpecularButton>
+          </div>
         </div>
       </section>
 

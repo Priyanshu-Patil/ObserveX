@@ -24,6 +24,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "amqplib": "^0.10.3",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",

@@ -407,6 +407,266 @@ export class MetricsRepository extends BaseRepository {
     }
 
     /**
+     * Get slowest endpoints ordered by weighted average latency
+     */
+    async getSlowestEndpoints(clientId, limit = 10, startTime = null, endTime = null, serviceName = null) {
+        try {
+            const safeLimit = Math.min(Math.max(1, limit), MAX_LIMIT);
+
+            let query = `
+                SELECT
+                    client_id,
+                    service_name,
+                    endpoint,
+                    method,
+                    SUM(total_hits) as total_hits,
+                    SUM(error_hits) as error_hits,
+                    SUM(avg_latency * total_hits) / NULLIF(SUM(total_hits), 0) as avg_latency,
+                    MIN(min_latency) as min_latency,
+                    MAX(max_latency) as max_latency
+                FROM endpoint_metrics
+            `;
+
+            const params = [];
+            let paramIndex = 1;
+            const whereConditions = [];
+
+            paramIndex = this._applyClientFilter(whereConditions, params, clientId, paramIndex);
+
+            if (serviceName && serviceName !== 'all') {
+                whereConditions.push(`service_name = $${paramIndex}`);
+                params.push(serviceName);
+                paramIndex++;
+            }
+            if (startTime) {
+                whereConditions.push(`time_bucket >= $${paramIndex}`);
+                params.push(startTime);
+                paramIndex++;
+            }
+            if (endTime) {
+                whereConditions.push(`time_bucket <= $${paramIndex}`);
+                params.push(endTime);
+                paramIndex++;
+            }
+
+            if (whereConditions.length > 0) {
+                query += ` WHERE ${whereConditions.join(' AND ')}`;
+            }
+
+            query += `
+                GROUP BY client_id, service_name, endpoint, method
+                HAVING SUM(total_hits) > 0
+                ORDER BY avg_latency DESC NULLS LAST, max_latency DESC NULLS LAST
+                LIMIT $${paramIndex}
+            `;
+            params.push(safeLimit);
+
+            const result = await this._query(query, params);
+            return result.rows;
+        } catch (error) {
+            this.logger.error('Error getting slowest endpoints:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get error breakdown grouped by service, endpoint, and method
+     */
+    async getErrorBreakdown(clientId, { startTime = null, endTime = null, serviceName = null, endpoint = null, limit = 25 } = {}) {
+        try {
+            const safeLimit = Math.min(Math.max(1, limit), MAX_LIMIT);
+
+            let query = `
+                SELECT
+                    service_name,
+                    endpoint,
+                    method,
+                    SUM(total_hits) as total_hits,
+                    SUM(error_hits) as error_hits
+                FROM endpoint_metrics
+            `;
+
+            const params = [];
+            let paramIndex = 1;
+            const whereConditions = [];
+
+            paramIndex = this._applyClientFilter(whereConditions, params, clientId, paramIndex);
+
+            if (serviceName && serviceName !== 'all') {
+                whereConditions.push(`service_name = $${paramIndex}`);
+                params.push(serviceName);
+                paramIndex++;
+            }
+            if (endpoint) {
+                whereConditions.push(`endpoint = $${paramIndex}`);
+                params.push(endpoint);
+                paramIndex++;
+            }
+            if (startTime) {
+                whereConditions.push(`time_bucket >= $${paramIndex}`);
+                params.push(startTime);
+                paramIndex++;
+            }
+            if (endTime) {
+                whereConditions.push(`time_bucket <= $${paramIndex}`);
+                params.push(endTime);
+                paramIndex++;
+            }
+
+            if (whereConditions.length > 0) {
+                query += ` WHERE ${whereConditions.join(' AND ')}`;
+            }
+
+            query += `
+                GROUP BY service_name, endpoint, method
+                HAVING SUM(error_hits) > 0
+                ORDER BY error_hits DESC
+                LIMIT $${paramIndex}
+            `;
+            params.push(safeLimit);
+
+            const result = await this._query(query, params);
+            return result.rows;
+        } catch (error) {
+            this.logger.error('Error getting error breakdown:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get aggregated metrics for a specific endpoint
+     */
+    async getEndpointMetrics(clientId, { endpoint, method = null, serviceName = null, startTime = null, endTime = null } = {}) {
+        try {
+            let query = `
+                SELECT
+                    SUM(total_hits) as total_hits,
+                    SUM(error_hits) as error_hits,
+                    SUM(avg_latency * total_hits) / NULLIF(SUM(total_hits), 0) as avg_latency,
+                    MIN(min_latency) as min_latency,
+                    MAX(max_latency) as max_latency
+                FROM endpoint_metrics
+            `;
+
+            const params = [];
+            let paramIndex = 1;
+            const whereConditions = [];
+
+            paramIndex = this._applyClientFilter(whereConditions, params, clientId, paramIndex);
+
+            whereConditions.push(`endpoint = $${paramIndex}`);
+            params.push(endpoint);
+            paramIndex++;
+
+            if (method) {
+                whereConditions.push(`method = $${paramIndex}`);
+                params.push(method.toUpperCase());
+                paramIndex++;
+            }
+            if (serviceName && serviceName !== 'all') {
+                whereConditions.push(`service_name = $${paramIndex}`);
+                params.push(serviceName);
+                paramIndex++;
+            }
+            if (startTime) {
+                whereConditions.push(`time_bucket >= $${paramIndex}`);
+                params.push(startTime);
+                paramIndex++;
+            }
+            if (endTime) {
+                whereConditions.push(`time_bucket <= $${paramIndex}`);
+                params.push(endTime);
+                paramIndex++;
+            }
+
+            query += ` WHERE ${whereConditions.join(' AND ')}`;
+
+            const result = await this._query(query, params);
+            return result.rows[0] || {};
+        } catch (error) {
+            this.logger.error('Error getting endpoint metrics:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get aggregated metrics for a specific service
+     */
+    async getServiceMetrics(clientId, { serviceName, startTime = null, endTime = null } = {}) {
+        try {
+            let query = `
+                SELECT
+                    SUM(total_hits) as total_hits,
+                    SUM(error_hits) as error_hits,
+                    SUM(avg_latency * total_hits) / NULLIF(SUM(total_hits), 0) as avg_latency,
+                    MIN(min_latency) as min_latency,
+                    MAX(max_latency) as max_latency,
+                    COUNT(DISTINCT endpoint) as unique_endpoints
+                FROM endpoint_metrics
+            `;
+
+            const params = [];
+            let paramIndex = 1;
+            const whereConditions = [];
+
+            paramIndex = this._applyClientFilter(whereConditions, params, clientId, paramIndex);
+
+            whereConditions.push(`service_name = $${paramIndex}`);
+            params.push(serviceName);
+            paramIndex++;
+
+            if (startTime) {
+                whereConditions.push(`time_bucket >= $${paramIndex}`);
+                params.push(startTime);
+                paramIndex++;
+            }
+            if (endTime) {
+                whereConditions.push(`time_bucket <= $${paramIndex}`);
+                params.push(endTime);
+                paramIndex++;
+            }
+
+            query += ` WHERE ${whereConditions.join(' AND ')}`;
+
+            const result = await this._query(query, params);
+            return result.rows[0] || {};
+        } catch (error) {
+            this.logger.error('Error getting service metrics:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get distinct services with endpoint count and summary metadata
+     */
+    async getServicesWithMetadata(clientId) {
+        try {
+            let query = `
+                SELECT
+                    service_name,
+                    COUNT(DISTINCT endpoint) as endpoint_count,
+                    SUM(total_hits) as total_hits,
+                    SUM(error_hits) as error_hits,
+                    MAX(time_bucket) as last_seen
+                FROM endpoint_metrics
+            `;
+
+            const params = [];
+            const whereConditions = [];
+            this._applyClientFilter(whereConditions, params, clientId, 1);
+
+            query += ` WHERE ${whereConditions.join(' AND ')}`;
+            query += ` GROUP BY service_name ORDER BY service_name ASC`;
+
+            const result = await this._query(query, params);
+            return result.rows;
+        } catch (error) {
+            this.logger.error('Error getting services with metadata:', error);
+            throw error;
+        }
+    }
+
+    /**
      * Helper to append client ID filtering (supporting single ID, array of IDs, or empty array)
      */
     _applyClientFilter(whereConditions, params, clientId, paramIndex) {

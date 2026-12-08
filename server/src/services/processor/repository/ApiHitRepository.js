@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { BaseRepository } from "./BaseRepository.js";
 
 /**
@@ -113,6 +114,94 @@ export class ApiHitRepository extends BaseRepository {
             return result.deletedCount;
         } catch (error) {
             this.logger.error('Error deleting API hits by client ID:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Build a safe tenant filter for MongoDB api_hits queries
+     */
+    _buildFailureFilter({ clientId, serviceName = null, endpoint = null, startTime = null, endTime = null }) {
+        const filter = { statusCode: { $gte: 400 } };
+
+        if (Array.isArray(clientId)) {
+            if (clientId.length === 0) {
+                return null;
+            }
+            filter.clientId = {
+                $in: clientId.map((id) => new mongoose.Types.ObjectId(id.toString())),
+            };
+        } else if (clientId) {
+            filter.clientId = new mongoose.Types.ObjectId(clientId.toString());
+        } else {
+            return null;
+        }
+
+        if (serviceName && serviceName !== 'all') {
+            filter.serviceName = serviceName;
+        }
+        if (endpoint) {
+            filter.endpoint = endpoint;
+        }
+        if (startTime || endTime) {
+            filter.timestamp = {};
+            if (startTime) filter.timestamp.$gte = new Date(startTime);
+            if (endTime) filter.timestamp.$lte = new Date(endTime);
+        }
+
+        return filter;
+    }
+
+    /**
+     * Find recent failed API events with strict bounds and redacted projection
+     */
+    async findRecentFailures({ clientId, serviceName = null, endpoint = null, startTime = null, endTime = null, limit = 25 } = {}) {
+        try {
+            const filter = this._buildFailureFilter({ clientId, serviceName, endpoint, startTime, endTime });
+            if (!filter) return [];
+
+            const safeLimit = Math.min(Math.max(1, Number(limit) || 25), 100);
+
+            return await this.model
+                .find(filter, {
+                    _id: 0,
+                    eventId: 1,
+                    timestamp: 1,
+                    serviceName: 1,
+                    endpoint: 1,
+                    method: 1,
+                    statusCode: 1,
+                    latencyMs: 1,
+                })
+                .sort({ timestamp: -1 })
+                .limit(safeLimit)
+                .maxTimeMS(10000)
+                .lean();
+        } catch (error) {
+            this.logger.error('Error finding recent failures:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Aggregate failed API events by HTTP status code
+     */
+    async getStatusCodeBreakdown({ clientId, serviceName = null, endpoint = null, startTime = null, endTime = null } = {}) {
+        try {
+            const filter = this._buildFailureFilter({ clientId, serviceName, endpoint, startTime, endTime });
+            if (!filter) return [];
+
+            return await this.model
+                .aggregate([
+                    { $match: filter },
+                    { $group: { _id: '$statusCode', count: { $sum: 1 } } },
+                    { $sort: { count: -1 } },
+                    { $limit: 25 },
+                    { $project: { _id: 0, statusCode: '$_id', count: 1 } },
+                ])
+                .option({ maxTimeMS: 10000 });
+        } catch (error) {
+            this.logger.error('Error getting status code breakdown:', error);
             throw error;
         }
     }

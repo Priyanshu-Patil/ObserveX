@@ -13,6 +13,7 @@ import {
   BookOpen,
   Plus,
   Download,
+  Bot,
 } from "lucide-react";
 import { useTheme } from "../../contexts/ThemeContext";
 import { usePwa } from "../../contexts/PwaContext";
@@ -115,6 +116,7 @@ export function Sidebar({ isOpen, onClose, onOpenRegisterModal }) {
     },
     { title: "Activity Logs", href: "/activity", icon: ScrollText, end: true },
     { title: "Documentation", href: "/docs", icon: BookOpen, end: true },
+    { title: "AI & MCP", href: "/integrations/mcp", icon: Bot, end: true },
     { title: "Settings", href: "/settings", icon: Settings, end: true },
   ];
 

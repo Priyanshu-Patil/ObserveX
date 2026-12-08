@@ -186,4 +186,39 @@ export const clientApi = {
     },
 };
 
+export const mcpApi = {
+    getStatus: async () => {
+        const response = await api.get('/integrations/mcp/status');
+        return response.data;
+    },
+    getTools: async () => {
+        const response = await api.get('/integrations/mcp/tools');
+        return response.data;
+    },
+    getTokens: async () => {
+        const response = await api.get('/integrations/mcp/tokens');
+        return response.data;
+    },
+    createToken: async (payload) => {
+        const response = await api.post('/integrations/mcp/tokens', payload);
+        return response.data;
+    },
+    revokeToken: async (tokenId) => {
+        const response = await api.delete(`/integrations/mcp/tokens/${tokenId}`);
+        return response.data;
+    },
+    getActivity: async (limit = 25) => {
+        const response = await api.get('/integrations/mcp/activity', { params: { limit } });
+        return response.data;
+    },
+    getUsage: async (days = 7) => {
+        const response = await api.get('/integrations/mcp/usage', { params: { days } });
+        return response.data;
+    },
+    authorizeOAuth: async (payload) => {
+        const response = await api.post('/integrations/mcp/oauth/authorize', payload);
+        return response.data;
+    },
+};
+
 export default api;

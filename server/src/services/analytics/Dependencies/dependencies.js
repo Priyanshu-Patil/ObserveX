@@ -32,11 +32,13 @@ class Container {
         const repositories = {
             clientRepository,
             metricsRepository: processorContainer.repositories.metricsRepository,
+            apiHitRepository: processorContainer.repositories.apiHitRepository,
         };
 
         const analyticsService = new AnalyticsService(
             repositories.metricsRepository,
-            repositories.clientRepository
+            repositories.clientRepository,
+            repositories.apiHitRepository
         );
 
         const services = {

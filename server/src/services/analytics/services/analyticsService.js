@@ -18,10 +18,11 @@ export class AnalyticsService {
      * @param {Object} metricsRepo - Metrics repository instance (PostgreSQL)
      * @param {Object} [clientRepo] - Client repository instance (MongoDB)
      */
-    constructor(metricsRepo, clientRepo = null) {
+    constructor(metricsRepo, clientRepo = null, apiHitRepo = null) {
         if (!metricsRepo) throw new Error("Analytics requires a metricRepository")
         this.metricsRepository = metricsRepo
         this.clientRepository = clientRepo
+        this.apiHitRepository = apiHitRepo
     }
 
     /**
@@ -247,6 +248,270 @@ export class AnalyticsService {
             }));
         } catch (error) {
             logger.error("Error getting time series data", error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get slowest monitored endpoints ordered by average latency
+     */
+    async getSlowestEndpoints(clientId, options = {}) {
+        try {
+            if (!clientId || (Array.isArray(clientId) && clientId.length === 0)) {
+                return [];
+            }
+
+            const { startTime, endTime } = this.parseTimeFilters(options);
+            const { limit = 10, serviceName } = options;
+
+            const rows = await this.metricsRepository.getSlowestEndpoints(
+                clientId,
+                limit,
+                startTime,
+                endTime,
+                serviceName
+            );
+
+            return rows.map((row) => {
+                const totalHits = parseInt(row.total_hits, 10) || 0;
+                const errorHits = parseInt(row.error_hits, 10) || 0;
+                return {
+                    clientId: row.client_id ? row.client_id.toString() : null,
+                    serviceName: row.service_name,
+                    endpoint: row.endpoint,
+                    method: row.method,
+                    totalHits,
+                    errorHits,
+                    errorRate: totalHits > 0 ? parseFloat(((errorHits / totalHits) * 100).toFixed(2)) : 0,
+                    averageLatency: row.avg_latency != null ? parseFloat(parseFloat(row.avg_latency).toFixed(2)) : null,
+                    minLatency: row.min_latency != null ? parseFloat(parseFloat(row.min_latency).toFixed(2)) : null,
+                    maxLatency: row.max_latency != null ? parseFloat(parseFloat(row.max_latency).toFixed(2)) : null,
+                };
+            });
+        } catch (error) {
+            logger.error("Error getting slowest endpoints", error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get error breakdown across endpoints and optional HTTP status codes
+     */
+    async getErrorBreakdown(clientId, options = {}) {
+        try {
+            if (!clientId || (Array.isArray(clientId) && clientId.length === 0)) {
+                return {
+                    totalErrors: 0,
+                    affectedEndpoints: [],
+                    statusCodes: null,
+                    timeRange: { start: null, end: null },
+                };
+            }
+
+            const { startTime, endTime } = this.parseTimeFilters(options);
+            const { serviceName, endpoint, limit = 25 } = options;
+
+            const [overall, affectedRows, statusCodes] = await Promise.all([
+                this.metricsRepository.getOverallStats(clientId, startTime, endTime, serviceName),
+                this.metricsRepository.getErrorBreakdown(clientId, {
+                    startTime,
+                    endTime,
+                    serviceName,
+                    endpoint,
+                    limit,
+                }),
+                this.apiHitRepository
+                    ? this.apiHitRepository.getStatusCodeBreakdown({
+                        clientId,
+                        serviceName,
+                        endpoint,
+                        startTime,
+                        endTime,
+                    })
+                    : Promise.resolve(null),
+            ]);
+
+            const totalHits = parseInt(overall.total_hits, 10) || 0;
+            const totalErrors = parseInt(overall.error_hits, 10) || 0;
+
+            return {
+                totalHits,
+                totalErrors,
+                errorRate: totalHits > 0 ? parseFloat(((totalErrors / totalHits) * 100).toFixed(2)) : 0,
+                affectedEndpoints: affectedRows.map((row) => {
+                    const epHits = parseInt(row.total_hits, 10) || 0;
+                    const epErrors = parseInt(row.error_hits, 10) || 0;
+                    return {
+                        serviceName: row.service_name,
+                        endpoint: row.endpoint,
+                        method: row.method,
+                        totalHits: epHits,
+                        errorHits: epErrors,
+                        errorRate: epHits > 0 ? parseFloat(((epErrors / epHits) * 100).toFixed(2)) : 0,
+                    };
+                }),
+                statusCodes,
+                timeRange: { start: startTime, end: endTime },
+            };
+        } catch (error) {
+            logger.error("Error getting error breakdown", error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get aggregated metrics and time series for a specific endpoint
+     */
+    async getEndpointMetrics(clientId, options = {}) {
+        try {
+            if (!clientId || (Array.isArray(clientId) && clientId.length === 0)) {
+                return null;
+            }
+
+            const { startTime, endTime } = this.parseTimeFilters(options);
+            const { endpoint, method = null, serviceName = null, limit = 100 } = options;
+
+            const [agg, series] = await Promise.all([
+                this.metricsRepository.getEndpointMetrics(clientId, {
+                    endpoint,
+                    method,
+                    serviceName,
+                    startTime,
+                    endTime,
+                }),
+                this.metricsRepository.getTimeSeries({
+                    clientId,
+                    serviceName,
+                    endpoint,
+                    startTime,
+                    endTime,
+                    limit,
+                }),
+            ]);
+
+            const filteredSeries = method
+                ? series.filter((s) => s.method?.toUpperCase() === method.toUpperCase())
+                : series;
+
+            const totalHits = parseInt(agg.total_hits, 10) || 0;
+            const errorHits = parseInt(agg.error_hits, 10) || 0;
+
+            return {
+                endpoint,
+                method: method ? method.toUpperCase() : null,
+                serviceName: serviceName || null,
+                totalHits,
+                errorHits,
+                errorRate: totalHits > 0 ? parseFloat(((errorHits / totalHits) * 100).toFixed(2)) : 0,
+                averageLatency: agg.avg_latency != null ? parseFloat(parseFloat(agg.avg_latency).toFixed(2)) : null,
+                minLatency: agg.min_latency != null ? parseFloat(parseFloat(agg.min_latency).toFixed(2)) : null,
+                maxLatency: agg.max_latency != null ? parseFloat(parseFloat(agg.max_latency).toFixed(2)) : null,
+                timeSeries: filteredSeries.map((metric) => ({
+                    serviceName: metric.service_name,
+                    endpoint: metric.endpoint,
+                    method: metric.method,
+                    totalHits: parseInt(metric.total_hits, 10) || 0,
+                    errorHits: parseInt(metric.error_hits, 10) || 0,
+                    avgLatency: parseFloat(parseFloat(metric.avg_latency).toFixed(2)),
+                    minLatency: parseFloat(parseFloat(metric.min_latency).toFixed(2)),
+                    maxLatency: parseFloat(parseFloat(metric.max_latency).toFixed(2)),
+                    timeBucket: metric.time_bucket,
+                })),
+                timeRange: { start: startTime, end: endTime },
+            };
+        } catch (error) {
+            logger.error("Error getting endpoint metrics", error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get aggregated metrics for a specific service
+     */
+    async getServiceMetrics(clientId, options = {}) {
+        try {
+            if (!clientId || (Array.isArray(clientId) && clientId.length === 0)) {
+                return null;
+            }
+
+            const { startTime, endTime } = this.parseTimeFilters(options);
+            const { serviceName } = options;
+
+            const agg = await this.metricsRepository.getServiceMetrics(clientId, {
+                serviceName,
+                startTime,
+                endTime,
+            });
+
+            const totalHits = parseInt(agg.total_hits, 10) || 0;
+            const errorHits = parseInt(agg.error_hits, 10) || 0;
+
+            return {
+                serviceName,
+                totalHits,
+                errorHits,
+                successHits: totalHits - errorHits,
+                errorRate: totalHits > 0 ? parseFloat(((errorHits / totalHits) * 100).toFixed(2)) : 0,
+                averageLatency: agg.avg_latency != null ? parseFloat(parseFloat(agg.avg_latency).toFixed(2)) : null,
+                minLatency: agg.min_latency != null ? parseFloat(parseFloat(agg.min_latency).toFixed(2)) : null,
+                maxLatency: agg.max_latency != null ? parseFloat(parseFloat(agg.max_latency).toFixed(2)) : null,
+                endpointCount: parseInt(agg.unique_endpoints, 10) || 0,
+                timeRange: { start: startTime, end: endTime },
+            };
+        } catch (error) {
+            logger.error("Error getting service metrics", error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get services with endpoint counts and summary metadata
+     */
+    async getServicesWithMetadata(clientId) {
+        try {
+            if (!clientId || (Array.isArray(clientId) && clientId.length === 0)) {
+                return [];
+            }
+
+            const rows = await this.metricsRepository.getServicesWithMetadata(clientId);
+            return rows.map((row) => ({
+                serviceName: row.service_name,
+                endpointCount: parseInt(row.endpoint_count, 10) || 0,
+                totalHits: parseInt(row.total_hits, 10) || 0,
+                errorHits: parseInt(row.error_hits, 10) || 0,
+                lastSeen: row.last_seen || null,
+            }));
+        } catch (error) {
+            logger.error("Error getting services with metadata", error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get recent failed API events from MongoDB (bounded & redacted)
+     */
+    async getRecentFailures(clientId, options = {}) {
+        try {
+            if (!clientId || (Array.isArray(clientId) && clientId.length === 0)) {
+                return [];
+            }
+            if (!this.apiHitRepository) {
+                throw new AppError("Raw failure event repository is not configured", 503);
+            }
+
+            const { startTime, endTime } = this.parseTimeFilters(options);
+            const { serviceName = null, endpoint = null, limit = 25 } = options;
+
+            return await this.apiHitRepository.findRecentFailures({
+                clientId,
+                serviceName,
+                endpoint,
+                startTime,
+                endTime,
+                limit,
+            });
+        } catch (error) {
+            logger.error("Error getting recent failures", error);
             throw error;
         }
     }
