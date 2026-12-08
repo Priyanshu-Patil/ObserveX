@@ -16,6 +16,7 @@ import authRouter from "./services/auth/routes/authRouter.js";
 import clientRouter from "./services/client/routes/clientRoutes.js";
 import ingestRouter from "./services/ingest/routes/ingestRoutes.js";
 import analyticsRouter from "./services/analytics/routes/analyticsRoutes.js";
+import { mcpProtocolRouter, mcpManagementRouter } from "./services/mcp/index.js";
 
 /**
  * Initialize Express app
@@ -34,8 +35,8 @@ app.use(cors({
     credentials: true
 }));
 app.use(cookieParser())
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 /**
  * Request logging middleware
@@ -93,6 +94,8 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/hit", ingestRouter);
 app.use("/api/analytics", analyticsRouter);
+app.use("/api/integrations/mcp", mcpManagementRouter);
+app.use("/", mcpProtocolRouter);
 app.use("/api", clientRouter);
 
 /**

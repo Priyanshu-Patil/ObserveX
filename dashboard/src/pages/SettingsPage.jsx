@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { 
   User, Lock, Bell, Palette, Building2, 
-  Chrome, Laptop 
+  Chrome, Laptop, Bot 
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { ThemeSelector } from '../components/ThemeSelector';
+import { McpIntegrationSettings } from '../components/settings/McpIntegrationSettings';
 import { PageHeader } from '../components/ui/PageHeader';
 import { FormField } from '../components/ui/FormField';
 import { Button } from '../components/ui/Button';
@@ -21,6 +22,7 @@ const SIDEBAR_TABS = [
   { id: 'notifications', label: 'Notification Settings', icon: Bell },
   { id: 'appearance', label: 'Appearance Theme', icon: Palette },
   { id: 'organization', label: 'Organization details', icon: Building2 },
+  { id: 'integrations', label: 'Integrations · AI & MCP', icon: Bot },
 ];
 
 export function SettingsPage() {
@@ -244,6 +246,8 @@ export function SettingsPage() {
                         </div>
                     </div>
                 );
+            case 'integrations':
+                return <McpIntegrationSettings />;
             default:
                 return null;
         }

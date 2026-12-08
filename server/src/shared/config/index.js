@@ -69,7 +69,22 @@ const config = {
         },
         from: process.env.EMAIL_FROM || 'ObserveX <observex@zohomail.in>',
         appUrl: process.env.APP_URL || 'http://localhost:5173',
-    }
+    },
+
+    // Model Context Protocol (MCP)
+    mcp: {
+        enabled: process.env.MCP_ENABLED === 'true',
+        transport: process.env.MCP_TRANSPORT || 'streamable-http',
+        publicUrl: process.env.MCP_PUBLIC_URL || '',
+        authMode: process.env.MCP_AUTH_MODE || (isProduction ? 'oauth' : 'hybrid'),
+        rateLimit: parseInt(process.env.MCP_RATE_LIMIT || '60', 10),
+        maxDateRangeDays: parseInt(process.env.MCP_MAX_DATE_RANGE_DAYS || '90', 10),
+        toolTimeoutMs: parseInt(process.env.MCP_TOOL_TIMEOUT_MS || '15000', 10),
+        allowedOrigins: (process.env.MCP_ALLOWED_ORIGINS || '')
+            .split(',')
+            .map((origin) => origin.trim())
+            .filter(Boolean),
+    },
 }
 
 export default config;

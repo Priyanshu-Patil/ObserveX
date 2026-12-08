@@ -25,6 +25,8 @@ const ClientDetailsPage = lazy(() => import('./pages/ClientDetailsPage').then(m 
 const CreateClientUserPage = lazy(() => import('./pages/CreateClientUserPage').then(m => ({ default: m.CreateClientUserPage })));
 const ApiKeysPage = lazy(() => import('./pages/ApiKeysPage').then(m => ({ default: m.ApiKeysPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then(m => ({ default: m.SettingsPage })));
+const McpIntegrationPage = lazy(() => import('./pages/McpIntegrationPage').then(m => ({ default: m.McpIntegrationPage })));
+const McpOAuthConsentPage = lazy(() => import('./pages/McpOAuthConsentPage').then(m => ({ default: m.McpOAuthConsentPage })));
 const DocumentationPage = lazy(() => import('./pages/DocumentationPage').then(m => ({ default: m.DocumentationPage })));
 const ActivityLogsPage = lazy(() => import('./pages/ActivityLogsPage').then(m => ({ default: m.ActivityLogsPage })));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
@@ -63,6 +65,7 @@ function AuthenticatedRoutes({ onLogout }) {
                         <Route path="/admin/clients/:id/users/create" element={<CreateClientUserPage />} />
                         <Route path="/admin/clients/:id/api-keys" element={<ApiKeysPage />} />
                         <Route path="/settings" element={<SettingsPage />} />
+                        <Route path="/integrations/mcp" element={<McpIntegrationPage />} />
                         <Route path="/docs" element={<DocumentationPage />} />
                         <Route path="/activity" element={<ActivityLogsPage />} />
                         <Route path="*" element={<Navigate to="/404" replace />} />
@@ -111,6 +114,9 @@ function AuthGate() {
                     {/* 404 NOT FOUND */}
                     <Route path="/404" element={<NotFoundPage />} />
 
+                    {/* MCP OAUTH 2.1 CONSENT */}
+                    <Route path="/mcp/oauth/authorize" element={<McpOAuthConsentPage />} />
+
                     {/* AUTHENTICATED DASHBOARD SHELL */}
                     <Route
                         path="*"
@@ -149,6 +155,9 @@ function AuthGate() {
                     {/* RESET PASSWORD */}
                     <Route path="/reset-password" element={<ResetPasswordPage />} />
 
+                    {/* MCP OAUTH 2.1 CONSENT */}
+                    <Route path="/mcp/oauth/authorize" element={<McpOAuthConsentPage />} />
+
                     {/* REDIRECT PROTECTED PATHS TO LANDING HOMEPAGE WHEN UNAUTHENTICATED */}
                     <Route path="/client/*" element={<Navigate to="/" replace />} />
                     <Route path="/analytics/*" element={<Navigate to="/" replace />} />
@@ -158,6 +167,9 @@ function AuthGate() {
 
                     {/* 404 NOT FOUND */}
                     <Route path="/404" element={<NotFoundPage />} />
+
+                    {/* MCP OAUTH 2.1 CONSENT */}
+                    <Route path="/mcp/oauth/authorize" element={<McpOAuthConsentPage />} />
 
                     {/* FALLBACK */}
                     <Route path="*" element={<NotFoundPage />} />
