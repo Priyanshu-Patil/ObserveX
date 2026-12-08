@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { 
   User, Lock, Bell, Palette, Building2, 
-  Chrome, Laptop, Bot 
+  Chrome, Laptop, Bot, Eye, EyeOff 
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { ThemeSelector } from '../components/ThemeSelector';
@@ -12,6 +12,7 @@ import { Button } from '../components/ui/Button';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useToast } from '../contexts/ToastContext';
 import { authApi } from '../api/api';
+import { getApiErrorMessage, getPasswordStrength, validatePassword } from '../lib/validation';
 import styles from '../styles/modules/pages/SettingsPage.module.scss';
 import MetaTags from '../components/MetaTags';
 
@@ -37,9 +38,12 @@ export function SettingsPage() {
 
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [showPasswords, setShowPasswords] = useState(false);
     const [updatingPassword, setUpdatingPassword] = useState(false);
     const [passwordError, setPasswordError] = useState('');
     const [passwordSuccess, setPasswordSuccess] = useState('');
+    const passwordStrength = getPasswordStrength(newPassword);
 
     const handlePasswordUpdate = async (e) => {
         e?.preventDefault();
@@ -51,13 +55,14 @@ export function SettingsPage() {
             return;
         }
 
-        if (!newPassword) {
-            setPasswordError('New password is required');
+        const validationErr = validatePassword(newPassword);
+        if (validationErr) {
+            setPasswordError(validationErr);
             return;
         }
 
-        if (newPassword.length < 8) {
-            setPasswordError('New password must be at least 8 characters long');
+        if (newPassword !== confirmPassword) {
+            setPasswordError('New password and confirmation do not match');
             return;
         }
 
@@ -66,11 +71,12 @@ export function SettingsPage() {
             const res = await authApi.changePassword({ currentPassword, newPassword });
             setCurrentPassword('');
             setNewPassword('');
+            setConfirmPassword('');
             const msg = res?.message || 'Password updated successfully! A confirmation email has been sent.';
             setPasswordSuccess(msg);
             toast(msg, 'success');
         } catch (err) {
-            const msg = err.response?.data?.message || err.message || 'Failed to update password';
+            const msg = getApiErrorMessage(err, 'Failed to update password');
             setPasswordError(msg);
             toast(msg, 'error');
         } finally {
@@ -124,40 +130,60 @@ export function SettingsPage() {
                                     <FormField
                                         label="Current Password"
                                         name="currentPassword"
-                                        type="password"
+                                        type={showPasswords ? 'text' : 'password'}
                                         placeholder="Enter current password"
                                         value={currentPassword}
-                                        onChange={(e) => { setCurrentPassword(e.target.value); setPasswordError(''); }}
+                                        onChange={(e) => { setCurrentPassword(e.target.value); setPasswordError(''); setPasswordSuccess(''); }}
                                         disabled={updatingPassword}
                                         required
                                     />
                                     <FormField
                                         label="New Password"
                                         name="newPassword"
-                                        type="password"
-                                        placeholder="Enter new password (min. 8 characters)"
+                                        type={showPasswords ? 'text' : 'password'}
+                                        placeholder="Min. 8 chars, upper, lower, number, symbol"
+                                        hint={newPassword ? `Strength: ${passwordStrength.label}` : 'Must include uppercase, lowercase, number, and symbol'}
                                         value={newPassword}
-                                        onChange={(e) => { setNewPassword(e.target.value); setPasswordError(''); }}
+                                        onChange={(e) => { setNewPassword(e.target.value); setPasswordError(''); setPasswordSuccess(''); }}
+                                        disabled={updatingPassword}
+                                        required
+                                    />
+                                    <FormField
+                                        label="Confirm New Password"
+                                        name="confirmPassword"
+                                        type={showPasswords ? 'text' : 'password'}
+                                        placeholder="Re-enter new password"
+                                        value={confirmPassword}
+                                        onChange={(e) => { setConfirmPassword(e.target.value); setPasswordError(''); setPasswordSuccess(''); }}
                                         disabled={updatingPassword}
                                         required
                                     />
                                 </div>
                                 {passwordError && (
-                                    <div style={{ marginTop: '0.75rem', padding: '10px 14px', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)', color: '#f87171', fontSize: '13px' }}>
+                                    <div role="alert" style={{ marginTop: '0.75rem', padding: '10px 14px', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)', color: '#f87171', fontSize: '13px' }}>
                                         {passwordError}
                                     </div>
                                 )}
                                 {passwordSuccess && (
-                                    <div style={{ marginTop: '0.75rem', padding: '10px 14px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.2)', color: '#34d399', fontSize: '13px' }}>
+                                    <div role="status" style={{ marginTop: '0.75rem', padding: '10px 14px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.2)', color: '#34d399', fontSize: '13px' }}>
                                         {passwordSuccess}
                                     </div>
                                 )}
-                                <div style={{ marginTop: '1rem' }}>
+                                <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                                     <Button
                                         type="submit"
-                                        disabled={updatingPassword || !currentPassword || !newPassword}
+                                        disabled={updatingPassword || !currentPassword || !newPassword || !confirmPassword}
                                     >
                                         {updatingPassword ? 'Updating Password...' : 'Update Password'}
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => setShowPasswords((v) => !v)}
+                                        disabled={updatingPassword}
+                                    >
+                                        {showPasswords ? <EyeOff size={15} /> : <Eye size={15} />}
+                                        {showPasswords ? 'Hide Passwords' : 'Show Passwords'}
                                     </Button>
                                 </div>
                             </form>

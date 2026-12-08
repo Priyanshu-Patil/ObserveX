@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { Lock, User, Mail, Loader2, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { authApi } from '../api/api';
+import { getApiErrorMessage } from '../lib/validation';
 import { AuthLayout, AuthCard } from './auth/AuthLayout';
 import styles from '../styles/modules/Login.module.scss';
 import MetaTags from './MetaTags';
@@ -15,9 +16,16 @@ const REMEMBER_KEY = 'observex_remember_username';
 function Login() {
     const { login } = useAuth();
     const toast = useToast();
+    const [searchParams, setSearchParams] = useSearchParams();
 
     // Mode: 'login' | 'forgot'
-    const [view, setView] = useState('login');
+    const [view, setView] = useState(() => (searchParams.get('mode') === 'forgot' ? 'forgot' : 'login'));
+
+    useEffect(() => {
+        if (searchParams.get('mode') === 'forgot') {
+            setView('forgot');
+        }
+    }, [searchParams]);
 
     // Login state
     const [username, setUsername] = useState(() => localStorage.getItem(REMEMBER_KEY) ?? '');
@@ -60,7 +68,7 @@ function Login() {
             }
         },
         onError: (err) => {
-            setError(err.response?.data?.message || 'Failed to connect to server');
+            setError(getApiErrorMessage(err, 'Failed to connect to server'));
         },
     });
 
@@ -83,7 +91,7 @@ function Login() {
             setSuccessMsg(msg);
             toast('Password reset instructions sent!', 'success');
         } catch (err) {
-            setError(err.response?.data?.message || 'Failed to request password reset. Please try again.');
+            setError(getApiErrorMessage(err, 'Failed to request password reset. Please try again.'));
         } finally {
             setForgotLoading(false);
         }
@@ -94,6 +102,7 @@ function Login() {
         setError('');
         setSuccessMsg('');
         setForgotSuccess(false);
+        setSearchParams({ mode: 'forgot' }, { replace: true });
     };
 
     const switchToLogin = () => {
@@ -101,6 +110,7 @@ function Login() {
         setError('');
         setSuccessMsg('');
         setForgotSuccess(false);
+        setSearchParams({}, { replace: true });
     };
 
     const recentLogin = localStorage.getItem(REMEMBER_KEY);
@@ -211,7 +221,7 @@ function Login() {
                 {error && <div className={styles.errorMessage} role="alert">{error}</div>}
                 <form id="login-form" onSubmit={handleLoginSubmit} className={styles.form}>
                     <div className={styles.inputGroup}>
-                        <label htmlFor="username" className={styles.label}>Username</label>
+                        <label htmlFor="username" className={styles.label}>Username or Email</label>
                         <div className={styles.inputContainer}>
                             <User aria-hidden="true" />
                             <input
@@ -219,7 +229,7 @@ function Login() {
                                 type="text"
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
-                                placeholder="Enter your username"
+                                placeholder="Enter your username or email"
                                 className={styles.input}
                                 disabled={loginMutation.isPending}
                                 required

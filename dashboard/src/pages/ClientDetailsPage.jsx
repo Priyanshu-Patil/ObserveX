@@ -17,6 +17,7 @@ import {
     Globe,
     Hash,
     Key,
+    KeyRound,
     Mail,
     Plus,
     Shield,
@@ -26,6 +27,7 @@ import {
 } from 'lucide-react';
 
 import { clientApi } from '../api/api';
+import { useAuth } from '../contexts/AuthContext';
 import { QUERY_KEYS } from '../constants';
 
 import { PageHeader } from '../components/ui/PageHeader';
@@ -39,6 +41,7 @@ import { ApiKeyCard } from '../components/ui/ApiKeyCard';
 import { EmptyState } from '../components/ui/EmptyState';
 import { CardGridSkeleton } from '../components/ui/LoadingSkeleton';
 import { DeleteClientModal } from '../components/ui/DeleteClientModal';
+import { ResetUserPasswordModal } from '../components/ui/ResetUserPasswordModal';
 
 import { useDashboardQuery } from '../hooks/useDashboardQuery';
 import { getMethodColor } from '../lib/utils';
@@ -100,7 +103,10 @@ function getInitials(name) {
 export function ClientDetailsPage() {
     const { id } = useParams();
     const navigate = useNavigate();
+    const { isSuperAdmin, isClientAdmin, user: currentUser } = useAuth();
+    const canManageUsers = isSuperAdmin || isClientAdmin || Boolean(currentUser?.permissions?.canManageUsers);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [resetTargetUser, setResetTargetUser] = useState(null);
     const [userSearch, setUserSearch] = useState('');
 
     const {
@@ -381,9 +387,9 @@ export function ClientDetailsPage() {
     ) : users.length === 0 ? (
         <EmptyState
             title="No users found"
-            description="Invite users to access this client."
-            actionLabel="Invite User"
-            onAction={() => navigate(`/admin/clients/${id}/users/create`)}
+            description={canManageUsers ? "Invite users to access this client." : "No team members have been added to this client yet."}
+            actionLabel={canManageUsers ? "Invite User" : undefined}
+            onAction={canManageUsers ? () => navigate(`/admin/clients/${id}/users/create`) : undefined}
         />
     ) : (
         <section className={styles.panel}>
@@ -402,14 +408,16 @@ export function ClientDetailsPage() {
                             placeholder="Search members..."
                         />
                     </div>
-                    <Button
-                        size="sm"
-                        onClick={() => navigate(`/admin/clients/${id}/users/create`)}
-                        style={{ gap: '0.35rem', whiteSpace: 'nowrap', flexShrink: 0 }}
-                    >
-                        <Plus size={15} />
-                        Invite User
-                    </Button>
+                    {canManageUsers && (
+                        <Button
+                            size="sm"
+                            onClick={() => navigate(`/admin/clients/${id}/users/create`)}
+                            style={{ gap: '0.35rem', whiteSpace: 'nowrap', flexShrink: 0 }}
+                        >
+                            <Plus size={15} />
+                            Invite User
+                        </Button>
+                    )}
                 </div>
             </div>
 
@@ -440,6 +448,18 @@ export function ClientDetailsPage() {
                                             {isAdminRole ? <ShieldCheck size={13} /> : <Eye size={13} />}
                                             {formatRoleLabel(user.role)}
                                         </span>
+                                        {canManageUsers && (
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => setResetTargetUser(user)}
+                                                style={{ gap: '0.35rem', whiteSpace: 'nowrap' }}
+                                                title={`Reset password for ${user.username}`}
+                                            >
+                                                <KeyRound size={13} />
+                                                Reset Password
+                                            </Button>
+                                        )}
                                     </div>
                                 </div>
                             );
@@ -614,18 +634,20 @@ export function ClientDetailsPage() {
                 description={client?.email ?? `Client ID: ${id}`}
                 breadcrumbs={[
                     { label: 'Home', href: '/client/dashboard' },
-                    { label: 'Clients', href: '/admin/clients' },
+                    ...(isSuperAdmin ? [{ label: 'Clients', href: '/admin/clients' }] : []),
                     { label: client?.name ?? 'Details' },
                 ]}
                 actions={
                     <>
-                        <Button
-                            variant="outline"
-                            onClick={() => navigate(`/admin/clients/${id}/users/create`)}
-                        >
-                            <Users size={16} />
-                            Invite User
-                        </Button>
+                        {canManageUsers && (
+                            <Button
+                                variant="outline"
+                                onClick={() => navigate(`/admin/clients/${id}/users/create`)}
+                            >
+                                <Users size={16} />
+                                Invite User
+                            </Button>
+                        )}
 
                         <Button
                             onClick={() => navigate(`/admin/clients/${id}/api-keys`)}
@@ -634,16 +656,18 @@ export function ClientDetailsPage() {
                             API Keys
                         </Button>
 
-                        <Button
-                            variant="destructive"
-                            onClick={() => setShowDeleteModal(true)}
-                            title="Delete Client Permanently"
-                            aria-label="Delete Client Permanently"
-                            style={{ gap: '0.45rem' }}
-                        >
-                            <Trash2 size={16} />
-                            Delete Client
-                        </Button>
+                        {isSuperAdmin && (
+                            <Button
+                                variant="destructive"
+                                onClick={() => setShowDeleteModal(true)}
+                                title="Delete Client Permanently"
+                                aria-label="Delete Client Permanently"
+                                style={{ gap: '0.45rem' }}
+                            >
+                                <Trash2 size={16} />
+                                Delete Client
+                            </Button>
+                        )}
                     </>
                 }
             />
@@ -690,6 +714,13 @@ export function ClientDetailsPage() {
                 onClose={() => setShowDeleteModal(false)}
                 client={client}
                 onDeleted={() => navigate('/admin/clients')}
+            />
+
+            <ResetUserPasswordModal
+                open={!!resetTargetUser}
+                onClose={() => setResetTargetUser(null)}
+                clientId={id}
+                user={resetTargetUser}
             />
         </div>
     );

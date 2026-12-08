@@ -233,7 +233,11 @@ export class AuthService {
      */
     async login(username, password, meta = {}) {
         try {
-            const user = await this.userRepository.findByUsername(username);
+            const identifier = username?.trim();
+            let user = await this.userRepository.findByUsername(identifier);
+            if (!user && identifier && identifier.includes('@')) {
+                user = await this.userRepository.findByEmail(identifier);
+            }
 
             if (!user) {
                 throw new AppError("Invalid Credentials", 401);
@@ -314,6 +318,14 @@ export class AuthService {
                 return { message: genericMessage };
             }
 
+            if (user.isActive === false) {
+                logger.warn('[AuthService] Forgot password request for deactivated account', {
+                    username: user.username,
+                    role: user.role,
+                });
+                return { message: genericMessage };
+            }
+
             // Cryptographically secure token
             const rawToken = crypto.randomBytes(32).toString('hex');
             const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
@@ -323,24 +335,61 @@ export class AuthService {
 
             user.passwordResetTokenHash = tokenHash;
             user.passwordResetExpiresAt = expiresAt;
-            await user.save();
+            await user.save({ validateModifiedOnly: true });
 
-            const appUrl = process.env.APP_URL || config.appUrl || config.email?.appUrl || 'http://localhost:5173';
+            const appUrl = (process.env.APP_URL || config.appUrl || config.email?.appUrl || 'http://localhost:5173').replace(/\/+$/, '');
             const resetUrl = `${appUrl}/reset-password?token=${rawToken}`;
 
-            await this.emailService.sendPasswordReset({
+            const emailResult = await this.emailService.sendPasswordReset({
                 to: user.email,
                 username: user.username,
                 resetUrl,
                 expiresMinutes: 60,
             });
 
-            logger.info('[AuthService] Password reset link sent to user', { username: user.username });
+            if (emailResult && emailResult.success === false) {
+                user.passwordResetTokenHash = undefined;
+                user.passwordResetExpiresAt = undefined;
+                await user.save({ validateModifiedOnly: true });
+                logger.error('[AuthService] Password reset email failed to send', {
+                    username: user.username,
+                    role: user.role,
+                    error: emailResult.error,
+                });
+                return { message: genericMessage };
+            }
+
+            logger.info('[AuthService] Password reset link sent to user', {
+                username: user.username,
+                role: user.role,
+            });
             return { message: genericMessage };
         } catch (error) {
             logger.error('[AuthService] Error in forgotPassword:', error);
             return { message: genericMessage };
         }
+    }
+
+    /**
+     * Verifies whether a password reset token is valid and active without consuming it.
+     *
+     * @param {string} token - Raw reset token
+     * @returns {Promise<{ valid: boolean }>}
+     */
+    async verifyResetToken(token) {
+        const normalizedToken = typeof token === 'string' ? token.trim() : '';
+        if (!normalizedToken) {
+            throw new AppError('Reset token is required', 400);
+        }
+
+        const tokenHash = crypto.createHash('sha256').update(normalizedToken).digest('hex');
+        const user = await this.userRepository.findByPasswordResetToken(tokenHash);
+
+        if (!user || user.isActive === false) {
+            throw new AppError('Invalid or expired password reset token', 400);
+        }
+
+        return { valid: true };
     }
 
     /**
@@ -351,7 +400,8 @@ export class AuthService {
      * @param {Object} [meta] - { ipAddress, userAgent }
      */
     async resetPassword(token, newPassword, meta = {}) {
-        if (!token || !newPassword) {
+        const normalizedToken = typeof token === 'string' ? token.trim() : '';
+        if (!normalizedToken || !newPassword) {
             throw new AppError('Token and new password are required', 400);
         }
 
@@ -360,20 +410,27 @@ export class AuthService {
             throw new AppError(passwordValidation.errors.join('. '), 400);
         }
 
-        const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+        const tokenHash = crypto.createHash('sha256').update(normalizedToken).digest('hex');
         const user = await this.userRepository.findByPasswordResetToken(tokenHash);
 
         if (!user) {
             throw new AppError('Invalid or expired password reset token', 400);
         }
 
+        if (user.isActive === false) {
+            throw new AppError('Account is deactivated', 403);
+        }
+
         user.password = newPassword;
         // Invalidate single-use token immediately
         user.passwordResetTokenHash = undefined;
         user.passwordResetExpiresAt = undefined;
-        await user.save();
+        await user.save({ validateModifiedOnly: true });
 
-        logger.info('[AuthService] Password successfully reset for user', { username: user.username });
+        logger.info('[AuthService] Password successfully reset for user', {
+            username: user.username,
+            role: user.role,
+        });
 
         // Send confirmation email
         this.emailService
@@ -421,7 +478,9 @@ export class AuthService {
         }
 
         user.password = newPassword;
-        await user.save();
+        user.passwordResetTokenHash = undefined;
+        user.passwordResetExpiresAt = undefined;
+        await user.save({ validateModifiedOnly: true });
 
         logger.info('[AuthService] Password changed successfully from settings for user', { username: user.username, userId });
 

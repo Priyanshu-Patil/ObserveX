@@ -126,6 +126,22 @@ export class AuthController {
     }
 
     /**
+     * Verifies whether a password reset token is valid.
+     * @param {Request} req
+     * @param {Response} res
+     * @param {Function} next
+     */
+    async verifyResetToken(req, res, next) {
+        try {
+            const { token } = req.body;
+            const result = await this.authService.verifyResetToken(token);
+            res.status(200).json(ResponseFormatter.success(result, "Reset token is valid", 200));
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    /**
      * Handles single-use password reset.
      * @param {Request} req
      * @param {Response} res

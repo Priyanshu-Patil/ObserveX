@@ -56,7 +56,7 @@ function NavSection({ title, items, onClose }) {
 export function Sidebar({ isOpen, onClose, onOpenRegisterModal }) {
   const { currentTheme } = useTheme();
   const navigate = useNavigate();
-  const { isSuperAdmin, clientId } = useAuth();
+  const { isSuperAdmin, isClientAdmin, clientId } = useAuth();
   const { isInstallable, isInstalled, installPwa } = usePwa();
   const logoSrc =
     currentTheme === "dark" ? "/Logo-Dark.png" : "/Logo-Light.png";
@@ -71,7 +71,12 @@ export function Sidebar({ isOpen, onClose, onOpenRegisterModal }) {
   ];
 
   const analyticsItems = [
-    { title: "Overview", href: "/analytics", icon: BarChart3, end: true },
+    {
+      title: "Analytics Overview",
+      href: "/analytics",
+      icon: BarChart3,
+      end: true,
+    },
     {
       title: "Endpoint Analytics",
       href: "/analytics/endpoints",
@@ -107,6 +112,16 @@ export function Sidebar({ isOpen, onClose, onOpenRegisterModal }) {
       : "/settings";
 
   const bottomItems = [
+    ...(!isSuperAdmin && isClientAdmin && clientId
+      ? [
+          {
+            title: "Team Members",
+            href: `/admin/clients/${clientId}`,
+            icon: Users,
+            end: true,
+          },
+        ]
+      : []),
     {
       title: "API Keys",
       href: apiKeysHref,

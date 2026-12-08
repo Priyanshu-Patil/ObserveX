@@ -102,8 +102,9 @@ function AuthGate() {
                 <Routes location={location}>
                     {/* REDIRECT AUTH PAGES IF ALREADY LOGGED IN */}
                     <Route path="/login" element={<Navigate to="/client/dashboard" replace />} />
+                    <Route path="/forgot-password" element={<Navigate to="/client/dashboard" replace />} />
                     <Route path="/onboard-super-admin" element={<Navigate to="/client/dashboard" replace />} />
-                    <Route path="/reset-password" element={<Navigate to="/client/dashboard" replace />} />
+                    <Route path="/reset-password" element={<ResetPasswordPage />} />
                     <Route path="/" element={<Navigate to="/client/dashboard" replace />} />
 
                     {/* PUBLIC STATIC PAGES */}
@@ -151,6 +152,7 @@ function AuthGate() {
 
                     {/* LOGIN */}
                     <Route path="/login" element={<Login />} />
+                    <Route path="/forgot-password" element={<Navigate to="/login?mode=forgot" replace />} />
 
                     {/* RESET PASSWORD */}
                     <Route path="/reset-password" element={<ResetPasswordPage />} />

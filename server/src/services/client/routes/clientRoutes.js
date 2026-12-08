@@ -28,6 +28,13 @@ router.post("/admin/clients/:clientId/users", (req, res, next) => clientControll
 
 router.get("/admin/clients/:clientId/users",(req, res, next) => clientController.getClientUsers(req,res,next));
 
+// Reset password (send reset link or set password directly) for a client admin/viewer
+router.post(
+    "/admin/clients/:clientId/users/:userId/reset-password",
+    authorize([APPLICATION_ROLES.SUPER_ADMIN, APPLICATION_ROLES.CLIENT_ADMIN]),
+    (req, res, next) => clientController.resetClientUserPassword(req, res, next)
+);
+
 // Create API key for a client
 router.post("/admin/clients/:clientId/api/keys", (req, res, next) => clientController.createApiKey(req, res, next))
 

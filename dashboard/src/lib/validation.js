@@ -39,3 +39,20 @@ export function validatePassword(password) {
     }
     return null;
 }
+
+export function getApiErrorMessage(err, fallback = 'An unexpected error occurred') {
+    const data = err?.response?.data;
+    if (!data) {
+        return err?.message || fallback;
+    }
+    if (Array.isArray(data.error) && data.error.length > 0) {
+        return data.error.join('. ');
+    }
+    if (typeof data.error === 'string' && data.error.trim()) {
+        return data.error;
+    }
+    if (Array.isArray(data.data) && data.data.length > 0) {
+        return data.data.join('. ');
+    }
+    return data.message || err?.message || fallback;
+}

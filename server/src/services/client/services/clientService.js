@@ -59,6 +59,8 @@ export class ClientService {
     formatClientForResponse(user) {
         const userObj = user.toObject ? user.toObject() : { ...user };
         delete userObj.password;
+        delete userObj.passwordResetTokenHash;
+        delete userObj.passwordResetExpiresAt;
         return userObj;
     };
 
@@ -815,5 +817,146 @@ export class ClientService {
         } finally {
             this._activeDeletions.delete(clientIdStr);
         }
+    }
+
+    /**
+     * Resets password or sends a password reset link for a client user (client_admin or client_viewer).
+     * Accessible only by the owning Super Admin or a Client Admin of the same client.
+     *
+     * @param {string} clientId - Client ID
+     * @param {string} targetUserId - Target client user ID
+     * @param {Object} [payload] - { mode?: 'email' | 'direct', password?: string, newPassword?: string }
+     * @param {Object} actorUser - Authenticated user initiating the reset
+     * @param {Object} [meta] - Request metadata { ipAddress, userAgent }
+     * @returns {Promise<Object>}
+     */
+    async resetClientUserPassword(clientId, targetUserId, payload = {}, actorUser, meta = {}) {
+        if (!clientId || !mongoose.Types.ObjectId.isValid(String(clientId))) {
+            throw new AppError("Invalid client ID format", 400);
+        }
+        if (!targetUserId || !mongoose.Types.ObjectId.isValid(String(targetUserId))) {
+            throw new AppError("Invalid user ID format", 400);
+        }
+
+        const client = await this.clientRepository.findById(clientId);
+        if (!client) {
+            throw new AppError("Client not found", 404);
+        }
+
+        const canAccess = await this.canUserAccessClient(actorUser, client);
+        if (!canAccess) {
+            throw new AppError("Access denied", 403);
+        }
+
+        const canManage = actorUser.role === APPLICATION_ROLES.SUPER_ADMIN ||
+            actorUser.role === APPLICATION_ROLES.CLIENT_ADMIN ||
+            Boolean(actorUser.permissions?.canManageUsers);
+
+        if (!canManage) {
+            throw new AppError("Access denied - Insufficient permissions to reset user passwords", 403);
+        }
+
+        const targetUser = await this.userRepository.findById(targetUserId);
+        if (!targetUser) {
+            throw new AppError("User not found", 404);
+        }
+
+        if (!targetUser.clientId || targetUser.clientId.toString() !== client._id.toString()) {
+            throw new AppError("User does not belong to this client", 400);
+        }
+
+        if (!isValidClientRole(targetUser.role)) {
+            throw new AppError("Password reset is only permitted for client admin and viewer accounts", 403);
+        }
+
+        if (targetUser.isActive === false) {
+            throw new AppError("Target user account is deactivated", 403);
+        }
+
+        const rawPassword = payload?.newPassword ?? payload?.password;
+        const mode = payload?.mode || (rawPassword ? 'direct' : 'email');
+
+        if (mode === 'direct') {
+            if (!rawPassword || typeof rawPassword !== 'string') {
+                throw new AppError("New password is required", 400);
+            }
+
+            const passwordValidation = SecurityUtils.validatePassword(rawPassword);
+            if (!passwordValidation.success) {
+                throw new AppError(passwordValidation.errors.join(". "), 400);
+            }
+
+            targetUser.password = rawPassword;
+            targetUser.passwordResetTokenHash = undefined;
+            targetUser.passwordResetExpiresAt = undefined;
+            await targetUser.save({ validateModifiedOnly: true });
+
+            this.emailService
+                .sendPasswordChanged({
+                    to: targetUser.email,
+                    username: targetUser.username,
+                    timestamp: new Date().toUTCString(),
+                    ipAddress: meta.ipAddress,
+                    userAgent: meta.userAgent,
+                })
+                .catch((err) => logger.warn('[ClientService] Failed to send admin password-changed email:', err));
+
+            logger.info("[ClientService] Client user password updated directly by admin", {
+                clientId: client._id,
+                targetUserId: targetUser._id,
+                targetRole: targetUser.role,
+                actorId: actorUser.userId || actorUser._id,
+                actorRole: actorUser.role,
+            });
+
+            return {
+                mode: 'direct',
+                user: this.formatClientForResponse(targetUser),
+                message: `Password updated successfully for ${targetUser.username}`,
+            };
+        }
+
+        if (mode === 'email') {
+            const rawToken = crypto.randomBytes(32).toString('hex');
+            const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+            const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+
+            targetUser.passwordResetTokenHash = tokenHash;
+            targetUser.passwordResetExpiresAt = expiresAt;
+            await targetUser.save({ validateModifiedOnly: true });
+
+            const appUrl = (process.env.APP_URL || config.appUrl || config.email?.appUrl || 'http://localhost:5173').replace(/\/+$/, '');
+            const resetUrl = `${appUrl}/reset-password?token=${rawToken}`;
+
+            const emailResult = await this.emailService.sendPasswordReset({
+                to: targetUser.email,
+                username: targetUser.username,
+                resetUrl,
+                expiresMinutes: 60,
+            });
+
+            if (emailResult && emailResult.success === false) {
+                targetUser.passwordResetTokenHash = undefined;
+                targetUser.passwordResetExpiresAt = undefined;
+                await targetUser.save({ validateModifiedOnly: true });
+                throw new AppError(emailResult.error || "Failed to send password reset email", 502);
+            }
+
+            logger.info("[ClientService] Password reset link dispatched to client user by admin", {
+                clientId: client._id,
+                targetUserId: targetUser._id,
+                targetRole: targetUser.role,
+                actorId: actorUser.userId || actorUser._id,
+                actorRole: actorUser.role,
+            });
+
+            return {
+                mode: 'email',
+                user: this.formatClientForResponse(targetUser),
+                message: `Password reset link sent to ${targetUser.email}`,
+            };
+        }
+
+        throw new AppError("Invalid reset mode. Use 'email' or 'direct'", 400);
     }
 }

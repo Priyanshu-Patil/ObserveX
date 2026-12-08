@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Lock, Loader2, Eye, EyeOff, CheckCircle } from 'lucide-react';
-import { authApi } from '../api/api';
+import { Lock, Loader2, Eye, EyeOff, CheckCircle, AlertTriangle } from 'lucide-react';
+import { authApi, TOKEN_STORAGE_KEY } from '../api/api';
+import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
+import { getApiErrorMessage, getPasswordStrength, validatePassword } from '../lib/validation';
 import { AuthLayout, AuthCard } from '../components/auth/AuthLayout';
 import styles from '../styles/modules/Login.module.scss';
 import MetaTags from '../components/MetaTags';
@@ -11,16 +13,58 @@ const RESET_STEPS = ['Request Reset', 'Verify Token', 'New Password'];
 
 export function ResetPasswordPage() {
     const [searchParams] = useSearchParams();
-    const token = searchParams.get('token') || '';
+    const token = (searchParams.get('token') || '').trim();
     const navigate = useNavigate();
     const toast = useToast();
+    const { isAuthenticated, setUser } = useAuth();
 
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [verifying, setVerifying] = useState(Boolean(token));
+    const [tokenError, setTokenError] = useState('');
     const [error, setError] = useState('');
     const [success, setSuccess] = useState(false);
+    const redirectTimerRef = useRef(null);
+
+    const strength = getPasswordStrength(password);
+
+    useEffect(() => {
+        if (!token) {
+            setVerifying(false);
+            return;
+        }
+
+        let cancelled = false;
+        setVerifying(true);
+        setTokenError('');
+
+        authApi.verifyResetToken(token)
+            .catch((err) => {
+                if (!cancelled) {
+                    setTokenError(getApiErrorMessage(err, 'This password reset link is invalid or has expired.'));
+                }
+            })
+            .finally(() => {
+                if (!cancelled) {
+                    setVerifying(false);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [token]);
+
+    useEffect(() => {
+        return () => {
+            if (redirectTimerRef.current) {
+                clearTimeout(redirectTimerRef.current);
+            }
+        };
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -31,8 +75,9 @@ export function ResetPasswordPage() {
             return;
         }
 
-        if (password.length < 8) {
-            setError('Password must be at least 8 characters long');
+        const passwordErr = validatePassword(password);
+        if (passwordErr) {
+            setError(passwordErr);
             return;
         }
 
@@ -44,20 +89,32 @@ export function ResetPasswordPage() {
         setLoading(true);
 
         try {
-            const data = await authApi.resetPassword({ token, password });
+            await authApi.resetPassword({ token, password });
+
+            if (isAuthenticated) {
+                try {
+                    await authApi.logout();
+                } catch {
+                    // ignore logout failure during session reset
+                }
+                localStorage.removeItem(TOKEN_STORAGE_KEY);
+                setUser?.(null);
+            }
+
             setSuccess(true);
             toast('Password reset successfully! Please sign in.', 'success');
-            setTimeout(() => {
-                navigate('/login');
+            redirectTimerRef.current = setTimeout(() => {
+                navigate('/login', { replace: true });
             }, 3000);
         } catch (err) {
-            setError(err.response?.data?.message || 'Failed to reset password. The link may have expired.');
+            setError(getApiErrorMessage(err, 'Failed to reset password. The link may have expired.'));
         } finally {
             setLoading(false);
         }
     };
 
-    if (!token) {
+    if (!token || (!verifying && tokenError)) {
+        const isMissing = !token;
         return (
             <AuthLayout steps={RESET_STEPS} activeStep={1}>
                 <MetaTags
@@ -66,8 +123,10 @@ export function ResetPasswordPage() {
                     robots="noindex, nofollow"
                 />
                 <AuthCard
-                    title="Invalid Reset Link"
-                    description="The password reset link is invalid or incomplete."
+                    title={isMissing ? 'Invalid Reset Link' : 'Reset Link Expired'}
+                    description={isMissing
+                        ? 'The password reset link is invalid or incomplete.'
+                        : 'This password reset link is no longer valid.'}
                     footer={(
                         <p className={styles.footerText}>
                             <Link to="/login" className={styles.footerLink}>
@@ -76,16 +135,42 @@ export function ResetPasswordPage() {
                         </p>
                     )}
                 >
-                    <div className={styles.errorMessage}>
-                        No reset token was found in the link. Please request a new password reset link from the sign in page.
+                    <div className={styles.errorMessage} role="alert" style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                        <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+                        <span>
+                            {isMissing
+                                ? 'No reset token was found in the link. Please request a new password reset link from the sign in page.'
+                                : tokenError}
+                        </span>
                     </div>
                     <Link
-                        to="/login"
+                        to="/login?mode=forgot"
                         className={styles.submitButton}
                         style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
                     >
-                        Return to Sign In
+                        Request New Reset Link
                     </Link>
+                </AuthCard>
+            </AuthLayout>
+        );
+    }
+
+    if (verifying) {
+        return (
+            <AuthLayout steps={RESET_STEPS} activeStep={1}>
+                <MetaTags
+                    title="Verifying Reset Link - ObserveX"
+                    description="Verifying your password reset token."
+                    robots="noindex, nofollow"
+                />
+                <AuthCard
+                    title="Verifying Link"
+                    description="Validating your password reset token"
+                >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', padding: '24px 0', color: 'rgba(255,255,255,0.75)', fontSize: '14px' }}>
+                        <Loader2 className={styles.spinner} aria-hidden="true" />
+                        <span>Checking reset token...</span>
+                    </div>
                 </AuthCard>
             </AuthLayout>
         );
@@ -161,8 +246,8 @@ export function ResetPasswordPage() {
                                 id="new-password"
                                 type={showPassword ? 'text' : 'password'}
                                 value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="Enter at least 8 characters"
+                                onChange={(e) => { setPassword(e.target.value); setError(''); }}
+                                placeholder="Min. 8 chars, upper, lower, number, symbol"
                                 className={`${styles.input} ${styles.inputWithToggle}`}
                                 disabled={loading}
                                 required
@@ -173,11 +258,24 @@ export function ResetPasswordPage() {
                                 type="button"
                                 className={styles.eyeToggle}
                                 onClick={() => setShowPassword(!showPassword)}
-                                aria-label="Toggle password visibility"
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
                             >
                                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                         </div>
+                        {password && (
+                            <>
+                                <div className={styles.strengthBar}>
+                                    <div
+                                        className={`${styles.strengthFill} ${styles[`strength${strength.score}`]}`}
+                                        style={{ width: `${strength.score * 25}%` }}
+                                    />
+                                </div>
+                                <p className={styles.strengthLabel}>
+                                    Password strength: {strength.label}
+                                </p>
+                            </>
+                        )}
                     </div>
 
                     <div className={styles.inputGroup}>
@@ -186,15 +284,23 @@ export function ResetPasswordPage() {
                             <Lock aria-hidden="true" />
                             <input
                                 id="confirm-password"
-                                type={showPassword ? 'text' : 'password'}
+                                type={showConfirm ? 'text' : 'password'}
                                 value={confirmPassword}
-                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                onChange={(e) => { setConfirmPassword(e.target.value); setError(''); }}
                                 placeholder="Re-enter your new password"
-                                className={styles.input}
+                                className={`${styles.input} ${styles.inputWithToggle}`}
                                 disabled={loading}
                                 required
                                 autoComplete="new-password"
                             />
+                            <button
+                                type="button"
+                                className={styles.eyeToggle}
+                                onClick={() => setShowConfirm(!showConfirm)}
+                                aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
+                            >
+                                {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                            </button>
                         </div>
                     </div>
 

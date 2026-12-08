@@ -9,6 +9,7 @@ import {
     loginSchema,
     registrationSchema,
     forgotPasswordSchema,
+    verifyResetTokenSchema,
     resetPasswordSchema,
     changePasswordSchema
 } from "../validation/authSchema.js";
@@ -70,6 +71,13 @@ router.post("/forgot-password",
     passwordResetLimiter,
     validate(forgotPasswordSchema),
     (req, res, next) => authController.forgotPassword(req, res, next)
+);
+
+router.post("/verify-reset-token",
+    requestLogger,
+    passwordResetLimiter,
+    validate(verifyResetTokenSchema),
+    (req, res, next) => authController.verifyResetToken(req, res, next)
 );
 
 router.post("/reset-password",

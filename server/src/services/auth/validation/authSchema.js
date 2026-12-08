@@ -122,6 +122,21 @@ export const changePasswordSchema = {
 };
 
 /**
+ * Validation schema for verifying reset password token.
+ */
+export const verifyResetTokenSchema = {
+    token: {
+        required: true,
+        custom: (val) => {
+            if (!val || typeof val !== 'string' || !val.trim()) {
+                return 'Reset token is required';
+            }
+            return null;
+        }
+    }
+};
+
+/**
  * Validation schema for reset password request.
  */
 export const resetPasswordSchema = {

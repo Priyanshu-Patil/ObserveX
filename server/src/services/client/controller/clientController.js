@@ -206,6 +206,34 @@ export class ClientController {
     }
 
     /**
+     * Reset a client user's password or dispatch a reset link email.
+     * @param {Request} req
+     * @param {Response} res
+     * @param {Function} next
+     */
+    async resetClientUserPassword(req, res, next) {
+        try {
+            const { clientId, userId } = req.params;
+            const meta = {
+                ipAddress: req.ip,
+                userAgent: req.headers['user-agent'],
+            };
+            const result = await this.clientService.resetClientUserPassword(
+                clientId,
+                userId,
+                req.body || {},
+                req.user,
+                meta
+            );
+            return res.status(200).json(
+                ResponseFormatter.success(result, result.message, 200)
+            );
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    /**
      * Permanently delete a client and all associated data, only accessible by super admins
      * @param {Request} req - Express request object
      * @param {Response} res - Express response object

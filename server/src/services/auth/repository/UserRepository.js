@@ -84,9 +84,15 @@ class MongoUserRepository extends BaseRepository {
         try {
             if (!email) return null;
             const normalizedEmail = email.trim().toLowerCase();
-            const user = await this.model.findOne({
+            let user = await this.model.findOne({
                 email: normalizedEmail
             });
+            if (!user) {
+                const escaped = normalizedEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                user = await this.model.findOne({
+                    email: { $regex: new RegExp(`^${escaped}$`, 'i') }
+                });
+            }
             return user;
         } catch (error) {
             logger.error("Error finding user by email", error)

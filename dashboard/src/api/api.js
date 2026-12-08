@@ -58,6 +58,10 @@ export const authApi = {
         const response = await api.post('/auth/forgot-password', { email });
         return response.data;
     },
+    verifyResetToken: async (token) => {
+        const response = await api.post('/auth/verify-reset-token', { token });
+        return response.data;
+    },
     resetPassword: async ({ token, password }) => {
         const response = await api.post('/auth/reset-password', { token, password });
         return response.data;
@@ -140,6 +144,15 @@ export const clientApi = {
         const response = await api.post(
             `/admin/clients/${clientId}/users`,
             userData
+        );
+
+        return response.data;
+    },
+
+    resetClientUserPassword: async (clientId, userId, payload) => {
+        const response = await api.post(
+            `/admin/clients/${clientId}/users/${userId}/reset-password`,
+            payload
         );
 
         return response.data;
