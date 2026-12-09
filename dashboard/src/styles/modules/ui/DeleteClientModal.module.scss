@@ -250,3 +250,31 @@
     transform: rotate(360deg);
   }
 }
+
+:global(.theme-light) {
+  .modalOverlay {
+    background: rgba(15, 23, 42, 0.45);
+  }
+
+  .modal {
+    background: #ffffff;
+    border-color: rgba(220, 38, 38, 0.35);
+    box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.2), 0 0 0 1px rgba(220, 38, 38, 0.08);
+  }
+
+  .clientTargetCard {
+    background: #f8fafc;
+    border-color: hsl(var(--border));
+  }
+
+  .resourceItem {
+    background: #f8fafc;
+    border-color: hsl(var(--border));
+  }
+
+  .errorBanner {
+    background: rgba(220, 38, 38, 0.08);
+    border-color: rgba(220, 38, 38, 0.28);
+    color: #b91c1c;
+  }
+}

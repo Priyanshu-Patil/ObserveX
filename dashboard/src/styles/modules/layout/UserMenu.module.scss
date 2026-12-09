@@ -106,3 +106,22 @@
     background: hsl(var(--accent));
   }
 }
+
+:global(.theme-light) {
+  .trigger {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+
+    &:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+  }
+
+  .dropdown {
+    background: #ffffff;
+    border-color: hsl(var(--border));
+    box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+  }
+}

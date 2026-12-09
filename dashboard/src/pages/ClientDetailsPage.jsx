@@ -710,7 +710,7 @@ export function ClientDetailsPage() {
             />
 
             <DeleteClientModal
-                isOpen={showDeleteModal}
+                open={showDeleteModal}
                 onClose={() => setShowDeleteModal(false)}
                 client={client}
                 onDeleted={() => navigate('/admin/clients')}

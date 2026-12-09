@@ -160,12 +160,12 @@ export function SettingsPage() {
                                     />
                                 </div>
                                 {passwordError && (
-                                    <div role="alert" style={{ marginTop: '0.75rem', padding: '10px 14px', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)', color: '#f87171', fontSize: '13px' }}>
+                                    <div role="alert" style={{ marginTop: '0.75rem', padding: '10px 14px', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.25)', color: 'var(--status-error-fg)', fontSize: '13px' }}>
                                         {passwordError}
                                     </div>
                                 )}
                                 {passwordSuccess && (
-                                    <div role="status" style={{ marginTop: '0.75rem', padding: '10px 14px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.2)', color: '#34d399', fontSize: '13px' }}>
+                                    <div role="status" style={{ marginTop: '0.75rem', padding: '10px 14px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.25)', color: 'var(--status-success-fg)', fontSize: '13px' }}>
                                         {passwordSuccess}
                                     </div>
                                 )}

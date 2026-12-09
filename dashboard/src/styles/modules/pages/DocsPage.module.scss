@@ -1065,3 +1065,38 @@
   .articleCard, .sidebarBackdrop.mobileOpen { animation: none; }
   .sidebar, .progressBarFill, .navItem, .pagingBtn { transition: none; }
 }
+
+:global([data-dashboard-theme="light"]) .page {
+  --dx-accent: #6938ef;
+  --dx-accent-ink: #5b21b6;
+  --dx-accent-soft: color-mix(in srgb, #6938ef 10%, transparent);
+  --dx-accent-line: color-mix(in srgb, #6938ef 30%, transparent);
+  --background: 214 32% 96%;
+  --card: 0 0% 100%;
+  --accent: 214 32% 94%;
+  --border: 214 25% 86%;
+  --foreground: 222.2 47.4% 11.2%;
+  --muted-foreground: 215 19% 38%;
+  --dx-bg: transparent;
+  color-scheme: light;
+  padding-top: 0.5rem;
+
+  .sidebar,
+  .articleHeader,
+  .docSection,
+  .tableContainer,
+  .pagingBtn,
+  .searchResultsBox {
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+  }
+
+  .sidebarSearch {
+    background: #ffffff;
+  }
+
+  .docSection :not(pre) > code {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #5b21b6;
+  }
+}

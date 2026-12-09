@@ -299,8 +299,8 @@ export function McpIntegrationSettings() {
                                     gap: '0.5rem',
                                     padding: '0.55rem 0.9rem',
                                     borderRadius: '0.6rem',
-                                    border: active ? '1px solid rgba(59, 130, 246, 0.7)' : '1px solid hsl(var(--border) / 0.5)',
-                                    background: active ? 'rgba(59, 130, 246, 0.14)' : 'hsl(var(--background) / 0.4)',
+                                    border: active ? '1px solid rgba(59, 130, 246, 0.7)' : '1px solid hsl(var(--border))',
+                                    background: active ? 'rgba(59, 130, 246, 0.12)' : 'hsl(var(--muted) / 0.45)',
                                     color: 'hsl(var(--foreground))',
                                     fontSize: '0.85rem',
                                     fontWeight: 600,
@@ -316,7 +316,7 @@ export function McpIntegrationSettings() {
 
                 {/* Endpoint + Interactive Token Input + Generate */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '0.65rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0, padding: '0.55rem 0.8rem', borderRadius: '0.6rem', border: '1px solid hsl(var(--border) / 0.5)', background: 'hsl(var(--background) / 0.4)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0, padding: '0.55rem 0.8rem', borderRadius: '0.6rem', border: '1px solid hsl(var(--border))', background: 'hsl(var(--muted) / 0.45)' }}>
                         <code style={{ fontSize: '0.82rem', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {mcpEndpointUrl}
                         </code>
@@ -324,7 +324,7 @@ export function McpIntegrationSettings() {
                     </div>
 
                     {isAdmin && selectedClient !== 'chatgpt' && selectedClient !== 'claude' && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.35rem 0.4rem 0.35rem 0.8rem', borderRadius: '0.6rem', border: '1px solid hsl(var(--border) / 0.5)', background: 'hsl(var(--background) / 0.4)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.35rem 0.4rem 0.35rem 0.8rem', borderRadius: '0.6rem', border: '1px solid hsl(var(--border))', background: 'hsl(var(--background))' }}>
                             <input
                                 type="password"
                                 placeholder="Paste token or generate →"
@@ -371,8 +371,8 @@ export function McpIntegrationSettings() {
                                 fontSize: '0.82rem',
                             }}
                         >
-                            <CheckCircle2 size={16} style={{ color: '#34d399', flexShrink: 0 }} />
-                            <span style={{ color: '#34d399', fontWeight: 600 }}>Save token (shown once):</span>
+                            <CheckCircle2 size={16} style={{ color: 'var(--status-success-fg)', flexShrink: 0 }} />
+                            <span style={{ color: 'var(--status-success-fg)', fontWeight: 600 }}>Save token (shown once):</span>
                             <code style={{ flex: 1, wordBreak: 'break-all' }}>{newlyCreatedSecret}</code>
                             <CopyButton text={newlyCreatedSecret} />
                         </motion.div>
@@ -382,7 +382,7 @@ export function McpIntegrationSettings() {
                 {/* Single Prompt / JSON Config Switcher */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', padding: '0.2rem', borderRadius: '0.5rem', border: '1px solid hsl(var(--border) / 0.5)', background: 'hsl(var(--background) / 0.4)' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', padding: '0.2rem', borderRadius: '0.5rem', border: '1px solid hsl(var(--border))', background: 'hsl(var(--muted) / 0.5)' }}>
                             <button
                                 type="button"
                                 onClick={() => setSetupMode('prompt')}
@@ -450,14 +450,14 @@ export function McpIntegrationSettings() {
                                     gap: '0.35rem',
                                     padding: '0.3rem 0.65rem',
                                     borderRadius: '999px',
-                                    border: '1px solid hsl(var(--border) / 0.5)',
-                                    background: 'hsl(var(--background) / 0.35)',
+                                    border: '1px solid hsl(var(--border))',
+                                    background: 'hsl(var(--muted) / 0.45)',
                                     color: 'hsl(var(--foreground))',
                                     fontSize: '0.76rem',
                                     cursor: 'pointer',
                                 }}
                             >
-                                {copied ? <Check size={12} style={{ color: '#34d399' }} /> : <Copy size={11} style={{ opacity: 0.7 }} />}
+                                {copied ? <Check size={12} style={{ color: 'var(--status-success-fg)' }} /> : <Copy size={11} style={{ opacity: 0.7 }} />}
                                 {item.label}
                             </button>
                         );

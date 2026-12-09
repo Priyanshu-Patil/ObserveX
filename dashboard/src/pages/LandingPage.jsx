@@ -13,6 +13,8 @@ import {
   MessageCircle,
   Sparkles,
   Code2,
+  KeyRound,
+  Activity,
 } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -29,8 +31,13 @@ import {
   CodeBlockContent,
   CodeBlockFooter,
 } from "../components/ui/code-block";
-import SpecularButton from "../components/ui/SpecularButton";
+import { Button } from "../components/ui/Button";
 import Folder from "../components/ui/Folder";
+import FeaturesDealSection from "../components/FeaturesDealSection";
+import { AiSearchHero } from "../components/ui/ai-search-hero";
+import { HowItWorks } from "../components/ui/how-it-works";
+import { GlowHorizonWelcome } from "../components/ui/glow-horizon";
+import PwaInstallBanner from "../components/pwa/PwaInstallBanner";
 
 // ─── ANIMATION VARIANTS ───────────────────────────────────────────────────────
 
@@ -83,17 +90,6 @@ const slideFromRight = {
 };
 
 // ─── MCP LANDING DATA ─────────────────────────────────────────────────────────
-
-const MCP_CLIENTS = [
-  { id: "antigravity", name: "Antigravity", logo: "/icons/ai/antigravity.svg" },
-  { id: "cursor", name: "Cursor", logo: "/icons/ai/cursor.svg" },
-  { id: "claude", name: "Claude", logo: "/icons/ai/claude.svg" },
-  { id: "chatgpt", name: "ChatGPT", logo: "/icons/ai/chatgpt.svg" },
-  { id: "windsurf", name: "Windsurf", logo: "/icons/ai/windsurf.svg" },
-  { id: "vscode", name: "VS Code", logo: "/icons/ai/vscode.svg" },
-  { id: "zed", name: "Zed", logo: "/icons/ai/zed.svg" },
-  { id: "cline", name: "Cline", logo: "/icons/ai/cline.svg" },
-];
 
 const MCP_FOLDER_CARDS = [
   {
@@ -187,39 +183,6 @@ const faqs = [
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 
-const features = [
-  {
-    icon: "📡",
-    title: "Real-Time Monitoring",
-    desc: "Track requests, latency, traffic spikes, and failures as they happen.",
-  },
-  {
-    icon: "🚨",
-    title: "Error Detection",
-    desc: "Instantly identify failing endpoints and investigate issues before customers are affected.",
-  },
-  {
-    icon: "📈",
-    title: "Endpoint Analytics",
-    desc: "Analyze endpoint performance trends, response times, and request volume.",
-  },
-  {
-    icon: "🔑",
-    title: "API Key Management",
-    desc: "Generate, manage, and rotate monitoring keys securely across environments.",
-  },
-  {
-    icon: "🏢",
-    title: "Multi-Tenant Architecture",
-    desc: "Manage multiple organizations, services, and environments from one platform.",
-  },
-  {
-    icon: "📊",
-    title: "Observability Dashboard",
-    desc: "Get a complete picture of system health with powerful visual analytics.",
-  },
-];
-
 // Live endpoints table (replaces "currencies")
 const endpoints = [
   { method: "GET", path: "/api/users", latency: "82ms", status: 200 },
@@ -232,24 +195,40 @@ const endpoints = [
 // 4-step monitoring workflow
 const workflow = [
   {
-    step: "01",
+    number: "01",
     title: "Create API Key",
-    desc: "Generate a secure monitoring key from ObserveX.",
+    description:
+      "Generate a scoped monitoring key for production, staging, or dev in seconds.",
+    tag: "x-api-key: ox_live_•••",
+    colorTheme: "purple",
+    icon: <KeyRound size={16} />,
   },
   {
-    step: "02",
+    number: "02",
     title: "Integrate Middleware",
-    desc: "Add monitoring to your application with a few lines of code.",
+    description:
+      "Drop a lightweight middleware or fetch hook into Express, FastAPI, Next.js, or Go.",
+    tag: "POST /api/hit · async",
+    colorTheme: "blue",
+    icon: <Terminal size={16} />,
   },
   {
-    step: "03",
-    title: "Send Metrics",
-    desc: "ObserveX collects request data automatically.",
+    number: "03",
+    title: "Send Telemetry",
+    description:
+      "ObserveX buffers every request out-of-band via RabbitMQ with zero added latency.",
+    tag: "201 Queued · fail-open",
+    colorTheme: "amber",
+    icon: <Zap size={16} />,
   },
   {
-    step: "04",
+    number: "04",
     title: "Analyze Performance",
-    desc: "View latency, uptime, errors and endpoint insights instantly.",
+    description:
+      "Inspect p95 latency curves, error spikes, and live endpoint health in real time.",
+    tag: "p95: 68ms · 99.99% up",
+    colorTheme: "emerald",
+    icon: <Activity size={16} />,
   },
 ];
 
@@ -700,6 +679,10 @@ const response = await fetch('https://api.observex.dev/api/hit', {
 
 export function LandingPage() {
   const navigate = useNavigate();
+  const [showWelcome, setShowWelcome] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return !window.location.hash;
+  });
   const [activeTab, setActiveTab] = useState("express");
   const [copiedCode, setCopiedCode] = useState(false);
   const [openFaqId, setOpenFaqId] = useState("q1");
@@ -787,6 +770,14 @@ export function LandingPage() {
         ogImage="/1.png"
         robots="index, follow"
       />
+      {/* ── WELCOME ANIMATION (Landing page only) ── */}
+      <GlowHorizonWelcome
+        open={showWelcome}
+        onComplete={() => setShowWelcome(false)}
+      />
+
+      {!showWelcome && <PwaInstallBanner />}
+
       {/* ── NAV ── */}
       <Navbar />
 
@@ -795,7 +786,7 @@ export function LandingPage() {
       <section id="homepage" className={styles.hero}>
         <motion.div
           initial="hidden"
-          animate="visible"
+          animate={showWelcome ? "hidden" : "visible"}
           variants={staggerContainer}
           style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}
         >
@@ -814,25 +805,14 @@ export function LandingPage() {
           </motion.p>
 
           <motion.div variants={fadeInUp} className={styles.heroActions}>
-            <SpecularButton
+            <Button
               size="lg"
               onClick={goOnboard}
-              tint="#a855f7"
-              tintOpacity={0.15}
-              blur={12}
-              lineColor="#e9d5ff"
-              baseColor="#581c87"
-              glow={1.2}
-              style={{
-                fontFamily: "var(--font-body)",
-                fontWeight: 600,
-                fontSize: "0.95rem",
-                boxShadow: "0 12px 32px -8px rgba(168, 85, 247, 0.45)",
-              }}
+              className="h-11 px-7 text-[0.9rem]"
             >
               Get Started Free
               <ArrowRight size={16} />
-            </SpecularButton>
+            </Button>
           </motion.div>
 
           {/* Dashboard preview cards */}
@@ -864,97 +844,23 @@ export function LandingPage() {
         </motion.div>
       </section>
 
-      {/* ── FEATURES ── */}
-      <section id="features" className={styles.featuresSection}>
-        <div className={styles.featuresSectionInner}>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false, amount: 0.2 }}
-            variants={fadeInUp}
-            className={styles.featuresHeader}
-          >
-            <div className={styles.sectionLabel}>FEATURES</div>
-            <h2 className={styles.sectionTitle}>
-              Everything You Need To<br />Monitor APIs
-            </h2>
-            <p className={styles.sectionSub}>
-              Built for engineering teams that need complete visibility into API
-              performance and reliability.
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false, amount: 0.1 }}
-            variants={staggerContainer}
-            className={styles.featuresGrid}
-          >
-            {features.map((f) => (
-              <motion.div
-                key={f.title}
-                variants={cardScale}
-                whileHover={{ y: -8, scale: 1.02 }}
-                className={styles.featureCard}
-              >
-                <div className={styles.featureIconWrap}>{f.icon}</div>
-                <h3>{f.title}</h3>
-                <p>{f.desc}</p>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
+      {/* ── FEATURES (CardDeal Scroll Showcase) ── */}
+      <FeaturesDealSection />
 
       {/* ── MCP INTEGRATION SHOWCASE ── */}
       <section id="mcp" className={styles.integrationsSection}>
         <div className={styles.integrationsInner} style={{ textAlign: "center" }}>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false, amount: 0.2 }}
-            variants={fadeInUp}
-            className={styles.integrationsHeader}
-          >
-            <div className={styles.sectionLabel}>MODEL CONTEXT PROTOCOL</div>
-            <h2 className={styles.sectionTitle}>
-              ObserveX Now Has Its <span style={{ color: "#3b82f6" }}>Own MCP</span>
-            </h2>
-            <p className={styles.sectionSub} style={{ margin: "0 auto" }}>
-              Query live API traffic, latency, and errors directly from your AI assistant.
-            </p>
-
-            {/* Supported Clients */}
-            <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "0.6rem", marginTop: "1.35rem" }}>
-              {MCP_CLIENTS.map((client) => (
-                <div
-                  key={client.id}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.45rem",
-                    padding: "0.45rem 0.85rem",
-                    borderRadius: "999px",
-                    border: "1px solid hsl(var(--border) / 0.45)",
-                    background: "hsl(var(--card) / 0.5)",
-                    fontSize: "0.82rem",
-                    fontWeight: 600,
-                    color: "hsl(var(--foreground))",
-                  }}
-                >
-                  <img
-                    src={client.logo}
-                    alt={`${client.name} logo`}
-                    width={16}
-                    height={16}
-                    style={{ width: 16, height: 16, objectFit: "contain" }}
-                  />
-                  {client.name}
-                </div>
-              ))}
-            </div>
-          </motion.div>
+          <AiSearchHero
+            theme="dark"
+            variant="mcp"
+            triggerOnView
+            className="bg-transparent py-2 sm:py-4"
+            subtitle="Query live API traffic, latency spikes, and error breakdowns directly from Antigravity, Cursor, Claude, ChatGPT, VS Code, Windsurf, Zed, or Cline via ObserveX MCP."
+            primaryCtaText="Connect MCP"
+            secondaryCtaText="Read MCP Docs"
+            onPrimaryClick={() => navigate("/login")}
+            onSecondaryClick={() => navigate("/docs")}
+          />
 
           {/* Interactive Classic Folder */}
           <div
@@ -963,7 +869,7 @@ export function LandingPage() {
               flexDirection: "column",
               alignItems: "center",
               gap: "1.75rem",
-              padding: isMobileMcp ? "3rem 0 1.25rem" : "2.75rem 0 1.5rem",
+              padding: isMobileMcp ? "2.75rem 0 1rem" : "2.5rem 0 1rem",
             }}
           >
             <Folder
@@ -1060,12 +966,6 @@ export function LandingPage() {
               </span>
             </div>
           </div>
-
-          <div style={{ display: "flex", justifyContent: "center", marginTop: "0.75rem" }}>
-            <SpecularButton onClick={() => navigate("/login")}>
-              Connect MCP <ArrowRight size={15} />
-            </SpecularButton>
-          </div>
         </div>
       </section>
 
@@ -1102,23 +1002,13 @@ export function LandingPage() {
               ))}
             </div>
 
-            <SpecularButton
-              size="md"
+            <Button
+              size="lg"
               onClick={goOnboard}
-              tint="#a855f7"
-              tintOpacity={0.12}
-              blur={8}
-              lineColor="#e9d5ff"
-              baseColor="#581c87"
-              style={{
-                display: "inline-flex",
-                fontFamily: "var(--font-body)",
-                fontWeight: 600,
-                fontSize: "0.88rem",
-              }}
+              className="h-11 px-6 text-[0.875rem]"
             >
               Get Started <ArrowRight size={16} />
-            </SpecularButton>
+            </Button>
           </motion.div>
 
           <motion.div
@@ -1174,29 +1064,7 @@ export function LandingPage() {
             </p>
           </motion.div>
 
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false, amount: 0.15 }}
-            variants={staggerContainer}
-            className={styles.workflowGrid}
-          >
-            {workflow.map((w, i) => (
-              <motion.div
-                key={w.step}
-                variants={cardScale}
-                whileHover={{ y: -6, scale: 1.02 }}
-                className={styles.workflowCard}
-              >
-                <div className={styles.workflowStep}>{w.step}</div>
-                <h3 className={styles.workflowTitle}>{w.title}</h3>
-                <p className={styles.workflowDesc}>{w.desc}</p>
-                {i < workflow.length - 1 && (
-                  <div className={styles.workflowConnector}>→</div>
-                )}
-              </motion.div>
-            ))}
-          </motion.div>
+          <HowItWorks steps={workflow} />
         </div>
       </section>
 
@@ -1265,24 +1133,13 @@ export function LandingPage() {
               ))}
             </div>
 
-            <SpecularButton
-              size="md"
+            <Button
+              size="lg"
               onClick={goOnboard}
-              tint="#a855f7"
-              tintOpacity={0.12}
-              blur={8}
-              lineColor="#e9d5ff"
-              baseColor="#581c87"
-              style={{
-                marginTop: "1.5rem",
-                display: "inline-flex",
-                fontFamily: "var(--font-body)",
-                fontWeight: 600,
-                fontSize: "0.88rem",
-              }}
+              className="mt-6 h-11 px-6 text-[0.875rem]"
             >
               Get Started <ArrowRight size={16} />
-            </SpecularButton>
+            </Button>
           </motion.div>
         </div>
       </section>
@@ -1831,24 +1688,13 @@ export function LandingPage() {
             faster, and gain complete visibility into API performance.
           </p>
           <div className={styles.ctaActions}>
-            <SpecularButton
+            <Button
               size="lg"
               onClick={goOnboard}
-              tint="#a855f7"
-              tintOpacity={0.15}
-              blur={12}
-              lineColor="#e9d5ff"
-              baseColor="#581c87"
-              glow={1.2}
-              style={{
-                fontFamily: "var(--font-body)",
-                fontWeight: 600,
-                fontSize: "0.95rem",
-                boxShadow: "0 12px 32px -8px rgba(168, 85, 247, 0.45)",
-              }}
+              className="h-11 px-7 text-[0.9rem]"
             >
               Get Started Free <ArrowRight size={16} />
-            </SpecularButton>
+            </Button>
           </div>
         </motion.div>
       </section>

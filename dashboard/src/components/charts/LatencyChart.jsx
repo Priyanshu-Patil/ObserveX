@@ -27,7 +27,7 @@ export function LatencyChart({ data }) {
                 formatter: (v) => `${v.toFixed(0)}ms`,
             },
         },
-        colors: ['#38bdf8', '#f59e0b'],
+        colors: chart.latencyColors,
         tooltip: {
             theme: chart.tooltipTheme,
             y: { formatter: (v) => `${v.toFixed(2)}ms` },
@@ -35,12 +35,12 @@ export function LatencyChart({ data }) {
         legend: { labels: { colors: chart.labelColor } },
         markers: {
             size: 4,
-            colors: ['#38bdf8', '#f59e0b'],
+            colors: chart.latencyColors,
             strokeWidth: 2,
             strokeColors: chart.strokeColor,
             hover: { size: 6 },
         },
-    }), [data?.categories, chart.mode, chart.labelColor, chart.gridColor, chart.tooltipTheme, chart.strokeColor]);
+    }), [data?.categories, chart.mode, chart.labelColor, chart.gridColor, chart.tooltipTheme, chart.strokeColor, chart.latencyColors]);
 
     const series = useMemo(() => [
         { name: 'Avg Latency', data: data?.avgLatency ?? [] },

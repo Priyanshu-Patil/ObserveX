@@ -1,77 +1,193 @@
+import { useCallback, useMemo } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import styles from "../../styles/modules/pages/LandingPage.module.scss";
+import { HalftoneWordmarkFooter } from "../ui/halftone-wordmark-footer";
 
-export function Footer({ style }) {
+export function Footer({ style, preset }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const handleLogoClick = (e) => {
-    e.preventDefault();
-    if (location.pathname === "/") {
-      const hero = document.getElementById("homepage");
-      if (hero) {
-        hero.scrollIntoView({ behavior: "smooth" });
+  const scrollToTarget = useCallback((elementId) => {
+    const scrollTop = () => {
+      if (window.__lenis && typeof window.__lenis.scrollTo === "function") {
+        window.__lenis.scrollTo(0);
       } else {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
-    } else {
-      navigate("/");
-      setTimeout(() => {
-        const hero = document.getElementById("homepage");
-        if (hero) {
-          hero.scrollIntoView({ behavior: "smooth" });
-        } else {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-      }, 100);
+    };
+
+    if (!elementId) {
+      scrollTop();
+      return;
     }
-  };
+
+    const el = document.getElementById(elementId);
+    if (el) {
+      if (window.__lenis && typeof window.__lenis.scrollTo === "function") {
+        window.__lenis.scrollTo(el);
+      } else {
+        el.scrollIntoView({ behavior: "smooth" });
+      }
+    } else {
+      scrollTop();
+    }
+  }, []);
+
+  const handleAnchorNav = useCallback(
+    (e, anchorId) => {
+      e.preventDefault();
+      if (location.pathname === "/") {
+        scrollToTarget(anchorId);
+      } else {
+        navigate("/");
+        setTimeout(() => {
+          scrollToTarget(anchorId);
+        }, 120);
+      }
+    },
+    [location.pathname, navigate, scrollToTarget]
+  );
+
+  const handleLogoClick = useCallback(
+    (e) => {
+      handleAnchorNav(e, "homepage");
+    },
+    [handleAnchorNav]
+  );
+
+  const resolvedPreset = useMemo(() => {
+    if (preset) return preset;
+    if (
+      typeof style?.background === "string" &&
+      style.background.includes("225")
+    ) {
+      return "slate";
+    }
+    return "observex";
+  }, [preset, style]);
+
+  const columns = useMemo(
+    () => [
+      {
+        heading: "Product",
+        items: [
+          {
+            label: "Home",
+            href: "/#homepage",
+            onClick: (e) => handleAnchorNav(e, "homepage"),
+          },
+          {
+            label: "MCP Server",
+            href: "/#mcp",
+            onClick: (e) => handleAnchorNav(e, "mcp"),
+          },
+          {
+            label: "Integrations",
+            href: "/#integrations",
+            onClick: (e) => handleAnchorNav(e, "integrations"),
+          },
+          {
+            label: "FAQ",
+            href: "/#faq",
+            onClick: (e) => handleAnchorNav(e, "faq"),
+          },
+          {
+            label: "Documentation",
+            href: "/docs",
+          },
+        ],
+      },
+      {
+        heading: "Platform",
+        items: [
+          {
+            label: "Login",
+            href: "/login",
+          },
+          {
+            label: "Get Started",
+            href: "/onboard-super-admin",
+          },
+        ],
+      },
+      {
+        heading: "Explore",
+        items: [
+          {
+            label: "About",
+            href: "/about",
+          },
+          {
+            label: "Privacy Policy",
+            href: "/privacy",
+          },
+          {
+            label: "Terms",
+            href: "/terms",
+          },
+        ],
+      },
+    ],
+    [handleAnchorNav]
+  );
+
+  const renderLink = useCallback((item, className) => {
+    if (item.href.startsWith("/#") || item.onClick) {
+      return (
+        <a
+          href={item.href}
+          onClick={item.onClick}
+          className={className}
+          style={{ fontFamily: "var(--font-body, 'Poppins', sans-serif)" }}
+        >
+          <span>{item.label}</span>
+        </a>
+      );
+    }
+
+    return (
+      <Link
+        to={item.href}
+        viewTransition
+        className={className}
+        style={{ fontFamily: "var(--font-body, 'Poppins', sans-serif)" }}
+      >
+        <span>{item.label}</span>
+      </Link>
+    );
+  }, []);
+
+  const brandSlot = (
+    <Link
+      to="/"
+      onClick={handleLogoClick}
+      className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-sm"
+      aria-label="ObserveX Home"
+    >
+      <img
+        src="/Logo-Dark.png"
+        alt="ObserveX"
+        className="w-[146px] max-w-full h-auto object-contain opacity-95 hover:opacity-100 transition-opacity duration-200"
+        style={{ filter: "brightness(0) invert(1)" }}
+      />
+    </Link>
+  );
 
   return (
-    <footer className={styles.footer} style={style}>
-      <div className={styles.footerInner}>
-        <div className={styles.footerTop}>
-          <div className={styles.footerBrand}>
-            <Link to="/" onClick={handleLogoClick} className={styles.footerBrandLink}>
-              <img
-                src="/Logo-Dark.png"
-                alt="ObserveX"
-                className={styles.footerLogo}
-              />
-            </Link>
-            <p>
-              Real-time API monitoring and observability for modern engineering
-              teams. Track every request, every endpoint, every millisecond.
-            </p>
-          </div>
-
-          <div className={styles.footerCol}>
-            <h4>Product</h4>
-            <a href="/#homepage">Home</a>
-            <a href="/#features">Features</a>
-            <a href="/#integrations">Integrations</a>
-            <a href="/#faq">FAQ</a>
-            <Link to="/docs" viewTransition>Documentation</Link>
-          </div>
-
-          <div className={styles.footerCol}>
-            <h4>Explore</h4>
-            <Link to="/about" viewTransition>About</Link>
-            <Link to="/privacy" viewTransition>Privacy Policy</Link>
-            <Link to="/terms" viewTransition>Terms</Link>
-          </div>
-        </div>
-
-        <div className={styles.footerBottom}>
-          <p className={styles.footerCopy}>
-            © 2026 ObserveX. All rights reserved.
-          </p>
-          <span className={styles.footerTagline}>
-            Built for engineers who ship.
-          </span>
-        </div>
-      </div>
-    </footer>
+    <HalftoneWordmarkFooter
+      wordmark="ObserveX"
+      studioLine="REST INGESTION · MCP NATIVE · REAL-TIME TELEMETRY"
+      brandSlot={brandSlot}
+      description="Real-time API monitoring and observability for modern engineering teams. Track every request, every endpoint, every millisecond."
+      columns={columns}
+      copyright="© 2026 ObserveX. All rights reserved."
+      tagline="Built for engineers who ship."
+      interactionHint="Move pointer or click wordmark"
+      backToTopLabel="Back to top"
+      onBackToTop={() => scrollToTarget()}
+      renderLink={renderLink}
+      preset={resolvedPreset}
+      style={style}
+    />
   );
 }
 

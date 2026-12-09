@@ -347,3 +347,89 @@
         animation: none;
     }
 }
+
+:global(.theme-light) {
+    .statCard {
+        background: #ffffff;
+        border-color: hsl(var(--border));
+        box-shadow:
+            0 1px 3px rgba(15, 23, 42, 0.05),
+            0 4px 14px rgba(15, 23, 42, 0.03);
+
+        &::before {
+            display: none;
+        }
+
+        &:hover {
+            border-color: hsl(var(--primary) / 0.35);
+            box-shadow:
+                0 4px 10px rgba(15, 23, 42, 0.06),
+                0 12px 26px rgba(15, 23, 42, 0.06);
+
+            .accentGlow {
+                opacity: 0.16;
+            }
+        }
+    }
+
+    .accentGlow {
+        opacity: 0.09;
+    }
+
+    .meterTrack {
+        background: #e2e8f0;
+    }
+
+    .trendUp {
+        color: #15803d;
+        background: rgba(22, 163, 74, 0.1);
+        border-color: rgba(22, 163, 74, 0.25);
+    }
+
+    .trendDown {
+        color: #b91c1c;
+        background: rgba(220, 38, 38, 0.08);
+        border-color: rgba(220, 38, 38, 0.22);
+    }
+
+    .accentBlue .iconOrb {
+        background: rgba(37, 99, 235, 0.1);
+        color: #2563eb;
+        box-shadow: none;
+    }
+
+    .accentPurple .iconOrb {
+        background: rgba(147, 51, 234, 0.1);
+        color: #7e22ce;
+    }
+
+    .accentRed .iconOrb {
+        background: rgba(220, 38, 38, 0.1);
+        color: #dc2626;
+    }
+
+    .accentGreen .iconOrb {
+        background: rgba(22, 163, 74, 0.1);
+        color: #15803d;
+    }
+
+    .accentIndigo .iconOrb {
+        background: rgba(79, 70, 229, 0.1);
+        color: #4f46e5;
+    }
+
+    .accentAmber .iconOrb {
+        background: rgba(217, 119, 6, 0.12);
+        color: #b45309;
+    }
+
+    .accentTeal .iconOrb {
+        background: rgba(13, 148, 136, 0.1);
+        color: #0f766e;
+    }
+
+    .accentRose .iconOrb {
+        background: rgba(225, 29, 72, 0.1);
+        color: #be123c;
+    }
+}

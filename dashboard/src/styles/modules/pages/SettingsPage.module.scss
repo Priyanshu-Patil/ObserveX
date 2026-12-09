@@ -305,3 +305,47 @@ input:checked + .slider::before {
     }
   }
 }
+
+:global(.theme-light) {
+  .sectionCard {
+    background: #ffffff;
+    border-color: hsl(var(--border));
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+  }
+
+  .cardHeader {
+    border-bottom-color: hsl(var(--border));
+  }
+
+  .cardTitle svg,
+  .avatarRole,
+  .activeSidebarBtn {
+    color: hsl(var(--primary));
+  }
+
+  .activeSidebarBtn {
+    background: hsl(var(--primary) / 0.1);
+    border-color: hsl(var(--primary) / 0.25);
+
+    &:hover {
+      background: hsl(var(--primary) / 0.14);
+      color: hsl(var(--primary));
+    }
+  }
+
+  .profileAvatarCard,
+  .sessionItem {
+    background: #f8fafc;
+    border-color: hsl(var(--border));
+  }
+
+  .slider {
+    background-color: #cbd5e1;
+    border-color: #94a3b8;
+  }
+
+  input:checked + .slider {
+    background-color: hsl(var(--primary));
+    border-color: hsl(var(--primary));
+  }
+}

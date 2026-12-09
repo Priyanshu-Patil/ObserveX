@@ -39,21 +39,23 @@
 
 // ─── GLOBAL RESETS ──────────────────────────────────────────────────────────
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
 
-html {
-  background-color: #000000;
+  html {
+    background-color: #000000;
+  }
 }
 
 .page {
   font-family: var(--font-body);
   color: var(--text-body);
   background: #000000;
-  overflow-x: hidden;
+  overflow-x: clip;
   line-height: 1.6;
 }
 
@@ -367,53 +369,53 @@ html {
 
 .navSignIn {
   font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-light);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
-  padding: 0.4rem 0.95rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--btn-secondary-color);
+  background: var(--btn-secondary-bg);
+  border: 1px solid var(--btn-secondary-border);
+  border-radius: 9999px;
+  padding: 0.42rem 1.05rem;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  box-shadow: var(--btn-secondary-shadow);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
   white-space: nowrap;
   flex-shrink: 0;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(157, 78, 221, 0.55);
+    background: var(--btn-secondary-hover-bg);
+    border-color: var(--btn-secondary-hover-border);
     color: var(--white);
-    transform: translateY(-1px);
   }
 
   &:active {
-    transform: translateY(0);
+    transform: scale(0.98);
   }
 }
 
 .navRegister {
   font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--white);
-  background: var(--purple);
+  background: var(--btn-primary-bg);
   border: none;
-  border-radius: 999px;
-  padding: 0.4rem 1rem;
+  border-radius: 9999px;
+  padding: 0.44rem 1.1rem;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 14px rgba(157, 78, 221, 0.2);
+  transition: filter 0.15s ease, transform 0.12s ease;
+  box-shadow: var(--btn-primary-shadow);
   white-space: nowrap;
   flex-shrink: 0;
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(157, 78, 221, 0.4);
-    filter: brightness(1.05);
+    filter: brightness(1.1);
   }
 
   &:active {
-    transform: translateY(0);
+    transform: scale(0.98);
   }
 }
 
@@ -880,7 +882,7 @@ html {
 // ─── WORKFLOW ─────────────────────────────────────────────────────────────────
 
 .workflowSection {
-  padding: 4.5rem 6%;
+  padding: 3.75rem 6% 2.25rem;
   background: var(--white);
 }
 
@@ -891,7 +893,7 @@ html {
 
 .workflowHeader {
   text-align: center;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.5rem;
 
   .sectionTitle {
     margin-top: 0.4rem;
@@ -2351,16 +2353,19 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.65rem 1.35rem;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.78rem;
+  height: 2.75rem;
+  padding: 0 1.5rem;
+  border-radius: 9999px;
+  font-weight: 500;
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
   font-family: var(--font-body);
   color: #ffffff !important;
   text-decoration: none;
-  background: var(--purple, #9d4edd);
-  box-shadow: 0 4px 14px rgba(157, 78, 221, 0.25);
-  transition: all 0.25s ease;
+  border: none;
+  background: var(--btn-primary-bg);
+  box-shadow: var(--btn-primary-shadow);
+  transition: filter 0.15s ease, transform 0.12s ease;
   white-space: nowrap;
   box-sizing: border-box;
 
@@ -2374,14 +2379,16 @@ html {
   }
 
   &:hover {
-    background: #c77dff;
+    filter: brightness(1.1);
     color: #ffffff !important;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(157, 78, 221, 0.4);
 
     .readDocsArrow {
       transform: translateX(3px);
     }
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 
   .readDocsArrow {
@@ -2393,29 +2400,35 @@ html {
 .quickstartBtn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.65rem 1.15rem;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.78rem;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1.35rem;
+  border-radius: 9999px;
+  font-weight: 500;
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
   font-family: var(--font-body);
-  color: #ffffff !important;
+  color: var(--btn-secondary-color) !important;
   text-decoration: none;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  transition: all 0.2s ease;
+  background: var(--btn-secondary-bg);
+  border: 1px solid var(--btn-secondary-border);
+  box-shadow: var(--btn-secondary-shadow);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
   white-space: nowrap;
   box-sizing: border-box;
 
   span {
-    color: #ffffff !important;
+    color: var(--btn-secondary-color) !important;
   }
 
   &:hover {
     color: #ffffff !important;
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(157, 78, 221, 0.5);
-    transform: translateY(-2px);
+    background: var(--btn-secondary-hover-bg);
+    border-color: var(--btn-secondary-hover-border);
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 }
 
@@ -2998,40 +3011,41 @@ html {
 
   .btnSignIn {
     width: 100%;
-    padding: 0.65rem;
-    background: none;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 8px;
-    color: var(--text-light);
-    font-weight: 600;
+    padding: 0.68rem 1rem;
+    background: var(--btn-secondary-bg);
+    border: 1px solid var(--btn-secondary-border);
+    border-radius: 9999px;
+    color: var(--btn-secondary-color);
+    font-weight: 500;
     cursor: pointer;
     font-family: var(--font-body);
-    font-size: 0.82rem;
-    transition: all 0.2s;
+    font-size: 0.84rem;
+    box-shadow: var(--btn-secondary-shadow);
+    transition: background 0.15s ease, border-color 0.15s ease;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--btn-secondary-hover-bg);
+      border-color: var(--btn-secondary-hover-border);
     }
   }
 
   .btnRegister {
     width: 100%;
-    padding: 0.65rem;
-    background: var(--purple);
+    padding: 0.68rem 1rem;
+    background: var(--btn-primary-bg);
     border: none;
-    border-radius: 8px;
+    border-radius: 9999px;
     color: var(--white);
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
     font-family: var(--font-body);
-    font-size: 0.82rem;
-    box-shadow: 0 4px 14px rgba(157, 78, 221, 0.2);
-    transition: all 0.2s;
+    font-size: 0.84rem;
+    box-shadow: var(--btn-primary-shadow);
+    transition: filter 0.15s ease;
     text-align: center;
 
     &:hover {
-      background: #c77dff;
-      box-shadow: 0 8px 20px rgba(157, 78, 221, 0.4);
+      filter: brightness(1.1);
     }
   }
 }
@@ -3138,6 +3152,10 @@ html {
 
   .ctaSection {
     padding: 3.25rem 5% 2.25rem;
+  }
+
+  .workflowSection {
+    padding: 3rem 4% 2rem;
   }
 
   .footer {

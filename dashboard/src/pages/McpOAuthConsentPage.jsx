@@ -95,7 +95,7 @@ export function McpOAuthConsentPage() {
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
                         {scopes.map((s) => (
-                            <code key={s} style={{ fontSize: '0.78rem', padding: '0.2rem 0.5rem', borderRadius: '0.35rem', background: 'rgba(59, 130, 246, 0.12)', color: '#60a5fa' }}>
+                            <code key={s} style={{ fontSize: '0.78rem', padding: '0.2rem 0.5rem', borderRadius: '0.35rem', background: 'rgba(59, 130, 246, 0.12)', color: 'var(--status-info-fg)' }}>
                                 {s}
                             </code>
                         ))}
@@ -103,7 +103,7 @@ export function McpOAuthConsentPage() {
                 </div>
 
                 {error && (
-                    <div style={{ padding: '0.65rem 0.85rem', borderRadius: '0.5rem', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.25)', color: '#f87171', fontSize: '0.82rem' }}>
+                    <div style={{ padding: '0.65rem 0.85rem', borderRadius: '0.5rem', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.25)', color: 'var(--status-error-fg)', fontSize: '0.82rem' }}>
                         {error}
                     </div>
                 )}

@@ -13,7 +13,7 @@ export function useTheme() {
 const themes = {
     light: {
         name: 'Light',
-        description: 'Soft beige light theme',
+        description: 'Clean daylight light theme',
         class: 'theme-light'
     },
     dark: {

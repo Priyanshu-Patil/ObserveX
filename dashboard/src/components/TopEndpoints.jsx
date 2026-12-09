@@ -1,27 +1,19 @@
 import { useState } from "react";
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui";
-import {
-  BarChart3,
-  TrendingUp,
-  Clock,
-  AlertCircle,
-  Activity,
-  CheckCircle2,
-  Copy,
-  Check,
-} from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui";
+import { BarChart3, TrendingUp, Activity, Copy, Check } from "lucide-react";
 import styles from "../styles/modules/TopEndpoints.module.scss";
 
 function TopEndpoints({ endpoints = [], limit = 7 }) {
-  const [copiedPath, setCopiedPath] = useState(null);
+  const [copiedKey, setCopiedKey] = useState(null);
 
   const displayedEndpoints = limit ? endpoints.slice(0, limit) : endpoints;
+  const hasServices = displayedEndpoints.some((ep) => Boolean(ep.serviceName));
 
-  const handleCopy = (path) => {
+  const handleCopy = (path, rowKey) => {
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard.writeText(path);
-      setCopiedPath(path);
-      setTimeout(() => setCopiedPath(null), 1800);
+      setCopiedKey(rowKey);
+      setTimeout(() => setCopiedKey(null), 1800);
     }
   };
 
@@ -42,7 +34,7 @@ function TopEndpoints({ endpoints = [], limit = 7 }) {
     }
   };
 
-  const getRankColor = (index) => {
+  const getRankClass = (index) => {
     if (index === 0) return styles.rank1;
     if (index === 1) return styles.rank2;
     if (index === 2) return styles.rank3;
@@ -99,129 +91,115 @@ function TopEndpoints({ endpoints = [], limit = 7 }) {
           </div>
         </div>
       </CardHeader>
+
       <CardContent className={styles.cardContent}>
-        <div className={styles.endpointsList}>
-          {displayedEndpoints.map((endpoint, index) => {
-            const errorRateNum = parseFloat(endpoint.errorRate || 0);
-            const isHealthy = errorRateNum === 0;
-            const isWarning = errorRateNum > 0 && errorRateNum < 5;
+        <div className={styles.tableWrapper}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th className={styles.rankCol}>#</th>
+                <th>Endpoint</th>
+                {hasServices && <th>Service</th>}
+                <th className={styles.numCol}>Requests</th>
+                <th className={styles.numCol}>Avg Latency</th>
+                <th className={styles.numCol}>Error Rate</th>
+                <th className={styles.statusCol}>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {displayedEndpoints.map((endpoint, index) => {
+                const rowKey = `${endpoint.endpoint}-${endpoint.method}-${index}`;
+                const errorRateNum = parseFloat(endpoint.errorRate || 0);
+                const isHealthy = errorRateNum === 0;
+                const isWarning = errorRateNum > 0 && errorRateNum < 5;
+                const isCopied = copiedKey === rowKey;
 
-            return (
-              <div
-                key={`${endpoint.endpoint}-${endpoint.method}-${index}`}
-                className={styles.endpointCard}
-              >
-                {/* Header Row: Rank, Method, Path, Service, Health */}
-                <div className={styles.cardTopRow}>
-                  <div className={styles.endpointIdent}>
-                    <span className={`${styles.rankBadge} ${getRankColor(index)}`}>
-                      #{index + 1}
-                    </span>
-
-                    <span
-                      className={`${styles.methodBadge} ${getMethodColor(endpoint.method)}`}
-                    >
-                      {endpoint.method}
-                    </span>
-
-                    <div className={styles.pathWrapper}>
-                      <code className={styles.endpointPath}>{endpoint.endpoint}</code>
-                      <button
-                        type="button"
-                        className={styles.copyBtn}
-                        onClick={() => handleCopy(endpoint.endpoint)}
-                        title="Copy endpoint path"
-                        aria-label="Copy endpoint path"
-                      >
-                        {copiedPath === endpoint.endpoint ? (
-                          <Check size={13} className={styles.copyCheck} />
-                        ) : (
-                          <Copy size={13} />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className={styles.metaBadges}>
-                    {endpoint.serviceName && (
-                      <span className={styles.serviceBadge}>
-                        <Activity size={12} className={styles.serviceIcon} />
-                        {endpoint.serviceName}
+                return (
+                  <tr key={rowKey} className={styles.tableRow}>
+                    <td className={styles.rankCol}>
+                      <span className={`${styles.rankBadge} ${getRankClass(index)}`}>
+                        {index + 1}
                       </span>
+                    </td>
+
+                    <td>
+                      <div className={styles.endpointCell}>
+                        <span className={`${styles.methodBadge} ${getMethodColor(endpoint.method)}`}>
+                          {endpoint.method}
+                        </span>
+                        <code className={styles.endpointPath} title={endpoint.endpoint}>
+                          {endpoint.endpoint}
+                        </code>
+                        <button
+                          type="button"
+                          className={styles.copyBtn}
+                          onClick={() => handleCopy(endpoint.endpoint, rowKey)}
+                          title="Copy endpoint path"
+                          aria-label={`Copy ${endpoint.endpoint}`}
+                        >
+                          {isCopied ? (
+                            <Check size={13} className={styles.copyCheck} />
+                          ) : (
+                            <Copy size={13} />
+                          )}
+                        </button>
+                      </div>
+                    </td>
+
+                    {hasServices && (
+                      <td>
+                        <span className={styles.serviceText}>
+                          {endpoint.serviceName || "—"}
+                        </span>
+                      </td>
                     )}
 
-                    <span
-                      className={`${styles.healthBadge} ${
-                        isHealthy
-                          ? styles.healthGood
-                          : isWarning
-                          ? styles.healthWarn
-                          : styles.healthError
-                      }`}
-                    >
-                      <span className={styles.healthDot} />
-                      {isHealthy ? "Healthy" : isWarning ? "Degraded" : "High Error Rate"}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Metrics Row: 3 Responsive Stat Cards */}
-                <div className={styles.metricsGrid}>
-                  {/* Total Requests */}
-                  <div className={styles.metricItem}>
-                    <div className={`${styles.metricIconWrap} ${styles.iconBlue}`}>
-                      <TrendingUp size={16} />
-                    </div>
-                    <div className={styles.metricDetails}>
-                      <span className={styles.metricLabel}>Total Requests</span>
-                      <span className={styles.metricValue}>
-                        {parseInt(endpoint.totalHits || 0).toLocaleString()}
+                    <td className={styles.numCol}>
+                      <span className={styles.numValue}>
+                        {parseInt(endpoint.totalHits || 0, 10).toLocaleString()}
                       </span>
-                    </div>
-                  </div>
+                    </td>
 
-                  {/* Avg Latency */}
-                  <div className={styles.metricItem}>
-                    <div className={`${styles.metricIconWrap} ${styles.iconPurple}`}>
-                      <Clock size={16} />
-                    </div>
-                    <div className={styles.metricDetails}>
-                      <span className={styles.metricLabel}>Avg Latency</span>
-                      <span className={styles.metricValue}>
-                        {endpoint.avgLatency}
-                        <span className={styles.metricUnit}>ms</span>
+                    <td className={styles.numCol}>
+                      <span className={styles.numValue}>
+                        {endpoint.avgLatency ?? 0}
+                        <span className={styles.unit}>ms</span>
                       </span>
-                    </div>
-                  </div>
+                    </td>
 
-                  {/* Error Rate */}
-                  <div className={styles.metricItem}>
-                    <div
-                      className={`${styles.metricIconWrap} ${
-                        isHealthy ? styles.iconGreen : styles.iconRed
-                      }`}
-                    >
-                      {isHealthy ? (
-                        <CheckCircle2 size={16} />
-                      ) : (
-                        <AlertCircle size={16} />
-                      )}
-                    </div>
-                    <div className={styles.metricDetails}>
-                      <span className={styles.metricLabel}>Error Rate</span>
+                    <td className={styles.numCol}>
                       <span
-                        className={`${styles.metricValue} ${
-                          isHealthy ? styles.metricGreen : styles.metricRed
+                        className={`${styles.numValue} ${
+                          isHealthy
+                            ? styles.errorGood
+                            : isWarning
+                            ? styles.errorWarn
+                            : styles.errorBad
                         }`}
                       >
-                        {endpoint.errorRate}%
+                        {endpoint.errorRate ?? 0}%
                       </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+                    </td>
+
+                    <td className={styles.statusCol}>
+                      <span
+                        className={`${styles.healthBadge} ${
+                          isHealthy
+                            ? styles.healthGood
+                            : isWarning
+                            ? styles.healthWarn
+                            : styles.healthError
+                        }`}
+                      >
+                        <span className={styles.healthDot} />
+                        {isHealthy ? "Healthy" : isWarning ? "Degraded" : "High Error"}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </CardContent>
     </Card>

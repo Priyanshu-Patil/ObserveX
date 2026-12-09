@@ -30,3 +30,15 @@
         font-weight: 500;
     }
 }
+
+:global(.theme-light) {
+    .input {
+        background-color: #ffffff;
+        border-color: #cbd5e1;
+        color: #0f172a;
+
+        &:hover:not(:disabled) {
+            border-color: #94a3b8;
+        }
+    }
+}

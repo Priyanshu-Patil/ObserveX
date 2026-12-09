@@ -140,3 +140,11 @@
         left: 100%;
     }
 }
+
+:global(.theme-light) {
+    .loaderCard {
+        background: #ffffff;
+        border-color: hsl(var(--border));
+        box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.1), 0 0 20px -5px rgba(105, 56, 239, 0.08);
+    }
+}

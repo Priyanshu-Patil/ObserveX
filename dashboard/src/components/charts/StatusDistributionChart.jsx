@@ -34,7 +34,7 @@ export function StatusDistributionChart({ data }) {
                             show: true,
                             fontSize: '24px',
                             fontWeight: 'bold',
-                            color: chart.labelColor,
+                            color: chart.valueColor,
                             formatter: (val) => Number(val).toLocaleString(),
                         },
                         total: {
@@ -53,7 +53,7 @@ export function StatusDistributionChart({ data }) {
             theme: chart.tooltipTheme,
             y: { formatter: (v) => `${Number(v).toLocaleString()} requests` },
         },
-    }), [data?.labels, palette, chart.mode, chart.labelColor, chart.tooltipTheme, chart.strokeColor]);
+    }), [data?.labels, palette, chart.mode, chart.labelColor, chart.valueColor, chart.tooltipTheme, chart.strokeColor]);
 
     const series = useMemo(() => data?.values ?? [], [data?.values]);
 

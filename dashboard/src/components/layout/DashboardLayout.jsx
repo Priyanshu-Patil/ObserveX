@@ -116,7 +116,10 @@ export function DashboardLayout({ children, onLogout }) {
     currentTheme === "dark" ? styles.themeDark : styles.themeLight;
 
   return (
-    <div className={`${styles.container} ${themeClass}`}>
+    <div
+      className={`${styles.container} ${themeClass}`}
+      data-dashboard-theme={currentTheme}
+    >
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}

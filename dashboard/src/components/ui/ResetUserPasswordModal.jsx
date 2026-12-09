@@ -267,7 +267,7 @@ export function ResetUserPasswordModal({ open, onClose, clientId, user }) {
                                             borderRadius: '0.5rem',
                                             background: 'rgba(239, 68, 68, 0.08)',
                                             border: '1px solid rgba(239, 68, 68, 0.25)',
-                                            color: '#f87171',
+                                            color: 'var(--status-error-fg)',
                                             fontSize: '0.8rem',
                                         }}
                                     >

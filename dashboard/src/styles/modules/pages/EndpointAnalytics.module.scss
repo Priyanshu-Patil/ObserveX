@@ -320,7 +320,7 @@
     font-size: 0.8rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: white;
+    color: hsl(var(--foreground));
   }
 }
 
@@ -912,24 +912,106 @@
   .toolbar,
   .insightCard,
   .tableCard {
-    background: hsl(var(--card));
-    border-color: hsl(var(--border) / 0.7);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    background: #ffffff;
+    border-color: hsl(var(--border));
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+  }
+
+  .metricCard:hover {
+    background: #ffffff;
+    border-color: hsl(var(--primary) / 0.35);
+    box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.08);
+  }
+
+  .metricCardActive {
+    background: hsl(var(--primary) / 0.06) !important;
   }
 
   .insightHeader,
   .tableHeader {
-    background: hsl(var(--muted) / 0.2);
+    background: #f8fafc;
+    border-bottom-color: hsl(var(--border));
+  }
+
+  .insightCountBadge,
+  .tableBadge,
+  .searchResultCount,
+  .clientBadgePill,
+  .serviceBadgePill {
+    background: #f1f5f9;
+    border-color: hsl(var(--border));
+    color: #334155;
   }
 
   .insightItem:hover {
-    background: hsl(var(--muted) / 0.4);
+    background: #f8fafc;
+    border-color: hsl(var(--border));
   }
 
+  .miniBar {
+    background: #e2e8f0;
+  }
+
+  .zeroErrorBadge {
+    color: #15803d;
+    background: rgba(22, 163, 74, 0.1);
+    border-color: rgba(22, 163, 74, 0.25);
+  }
+
+  .hasErrorText {
+    color: #b91c1c;
+  }
+
+  .cleanErrorText {
+    color: #15803d;
+  }
+
+  .latencyFast {
+    color: #15803d;
+    .latencyDot { background: #16a34a; }
+  }
+
+  .latencyMedium {
+    color: #b45309;
+    .latencyDot { background: #d97706; }
+  }
+
+  .latencySlow {
+    color: #b91c1c;
+    .latencyDot { background: #dc2626; }
+  }
+
+  .inspectBtn {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #334155;
+
+    &:hover {
+      border-color: hsl(var(--primary));
+      color: hsl(var(--primary));
+      background: hsl(var(--primary) / 0.06);
+    }
+  }
+
+  .drawerHero,
   .drawerMetricCard,
-  .drawerInfoCard,
-  .drawerHealthCard {
-    background: hsl(var(--card));
-    border-color: hsl(var(--border) / 0.7);
+  .drawerSectionCard {
+    background: #f8fafc;
+    border-color: hsl(var(--border));
+  }
+
+  .drawerCopyBtn {
+    background: #ffffff;
+    border-color: #cbd5e1;
+  }
+
+  .infoCode,
+  .healthStatsRow {
+    background: #ffffff;
+    border-color: hsl(var(--border));
+  }
+
+  .healthProgressTrack {
+    background: #e2e8f0;
   }
 }

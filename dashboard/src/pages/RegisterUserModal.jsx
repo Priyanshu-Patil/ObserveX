@@ -143,6 +143,7 @@ export function RegisterUserModal({ open, onClose }) {
       onClick={onClose}
     >
       <div
+        className={styles.modalSurface}
         onClick={(e) => e.stopPropagation()}
         style={{
           width: "100%",
@@ -151,7 +152,7 @@ export function RegisterUserModal({ open, onClose }) {
           border: "1px solid hsl(var(--border))",
           borderRadius: "14px",
           overflow: "hidden",
-          boxShadow: "0 25px 50px -12px rgba(0,0,0,.45)",
+          boxShadow: "0 25px 50px -12px rgba(0,0,0,.25)",
         }}
       >
         <div
@@ -193,7 +194,7 @@ export function RegisterUserModal({ open, onClose }) {
               background: "transparent",
               border: "none",
               cursor: "pointer",
-              color: "white",
+              color: "hsl(var(--muted-foreground))",
               padding: "0.25rem",
               display: "grid",
               placeItems: "center",
@@ -344,22 +345,10 @@ export function RegisterUserModal({ open, onClose }) {
             )}
 
             <button
-            type="submit"
-            className={styles.submitButton}
-            disabled={mutation.isPending}
-            style={{
-                width: '100%',
-                height: '40px',
-                borderRadius: '8px',
-                border: 'none',
-                background:
-                'linear-gradient(135deg,#2563eb,#3b82f6)',
-                color: '#fff',
-                fontWeight: 600,
-                fontSize: '.85rem',
-                cursor: 'pointer',
-                marginTop: '0.75rem',
-            }}
+              type="submit"
+              className={styles.submitButton}
+              disabled={mutation.isPending}
+              style={{ marginTop: '0.75rem' }}
             >
               {mutation.isPending ? (
                 <>

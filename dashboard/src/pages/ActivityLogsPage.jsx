@@ -168,7 +168,7 @@ export function ActivityLogsPage() {
                     </div>
                     <div className={styles.statValue}>{stats.totalEvents}</div>
                     <div className={styles.statSubtitle}>
-                        <span style={{ color: '#6f61ff' }}>Active stream</span> log endpoints
+                        <span style={{ color: 'hsl(var(--primary))', fontWeight: 600 }}>Active stream</span> log endpoints
                     </div>
                 </div>
 
@@ -181,7 +181,7 @@ export function ActivityLogsPage() {
                     </div>
                     <div className={styles.statValue}>{stats.apiHits.toLocaleString()}</div>
                     <div className={styles.statSubtitle}>
-                        <span style={{ color: '#10b981' }}>+12.4%</span> since last hour
+                        <span style={{ color: 'var(--status-success-fg)', fontWeight: 600 }}>+12.4%</span> since last hour
                     </div>
                 </div>
 
@@ -194,7 +194,7 @@ export function ActivityLogsPage() {
                     </div>
                     <div className={styles.statValue}>{stats.avgLatency}</div>
                     <div className={styles.statSubtitle}>
-                        <span style={{ color: '#6f61ff' }}>Server processing</span> speed
+                        <span style={{ color: 'hsl(var(--primary))', fontWeight: 600 }}>Server processing</span> speed
                     </div>
                 </div>
 
@@ -207,7 +207,7 @@ export function ActivityLogsPage() {
                     </div>
                     <div className={styles.statValue}>{stats.successRate}</div>
                     <div className={styles.statSubtitle}>
-                        <span style={{ color: '#10b981' }}>Healthy</span> endpoints responding
+                        <span style={{ color: 'var(--status-success-fg)', fontWeight: 600 }}>Healthy</span> endpoints responding
                     </div>
                 </div>
             </div>
@@ -314,7 +314,7 @@ export function ActivityLogsPage() {
                                                 <Activity size={12} />
                                                 {event.totalHits} calls
                                             </span>
-                                            <span className={styles.detailItem} style={event.errorHits > 0 ? { color: '#ef4444', background: 'rgba(239, 68, 68, 0.08)' } : {}}>
+                                            <span className={styles.detailItem} style={event.errorHits > 0 ? { color: 'var(--status-error-fg)', background: 'rgba(239, 68, 68, 0.08)' } : {}}>
                                                 <AlertTriangle size={12} />
                                                 {event.errorHits} errors
                                             </span>
@@ -392,7 +392,7 @@ export function ActivityLogsPage() {
                                 </div>
                                 <div className={styles.modalSection}>
                                     <h4>Error Rate</h4>
-                                    <span style={{ color: selectedEvent.errorHits > 0 ? '#ef4444' : '#10b981', fontWeight: 600 }}>
+                                    <span style={{ color: selectedEvent.errorHits > 0 ? 'var(--status-error-fg)' : 'var(--status-success-fg)', fontWeight: 600 }}>
                                         {selectedEvent.metadata.errorRate}
                                     </span>
                                 </div>

@@ -141,32 +141,35 @@
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.35rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card) / 0.5);
-  color: hsl(var(--muted-foreground));
+  padding: 0.4rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid var(--btn-secondary-border);
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-color);
+  box-shadow: var(--btn-secondary-shadow);
   font-size: 0.785rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 
   &:hover {
-    border-color: hsl(var(--primary) / 0.3);
+    border-color: var(--btn-secondary-hover-border);
     color: hsl(var(--foreground));
-    background: hsl(var(--accent));
+    background: var(--btn-secondary-hover-bg);
   }
 }
 
 .activePill {
-  border-color: #6f61ff;
-  color: #6f61ff;
-  background: rgba(111, 97, 255, 0.08);
+  border-color: transparent;
+  color: #ffffff;
+  background: var(--btn-primary-bg);
+  box-shadow: var(--btn-primary-shadow);
 
   &:hover {
-    border-color: #6f61ff;
-    color: #6f61ff;
-    background: rgba(111, 97, 255, 0.12);
+    border-color: transparent;
+    color: #ffffff;
+    background: var(--btn-primary-bg);
+    filter: brightness(1.1);
   }
 }
 
@@ -449,4 +452,53 @@
   font-size: 0.8125rem;
   color: #e2e8f0;
   margin: 0;
+}
+
+:global(.theme-light) {
+  .statCard,
+  .controlsRow,
+  .cardBody {
+    background: #ffffff;
+    border-color: hsl(var(--border));
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+  }
+
+  .cardBody:hover {
+    background: #ffffff;
+    border-color: hsl(var(--primary) / 0.4);
+    box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.08);
+  }
+
+  .activePill .pillCount {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  .badgeGet {
+    background: rgba(37, 99, 235, 0.1);
+    color: #1d4ed8;
+  }
+
+  .badgePost {
+    background: rgba(22, 163, 74, 0.1);
+    color: #15803d;
+  }
+
+  .badgePut {
+    background: rgba(217, 119, 6, 0.1);
+    color: #b45309;
+  }
+
+  .badgeDelete {
+    background: rgba(220, 38, 38, 0.1);
+    color: #b91c1c;
+  }
+
+  .detailItem {
+    background: #f1f5f9;
+  }
+
+  .viewDetails {
+    color: hsl(var(--primary));
+  }
 }

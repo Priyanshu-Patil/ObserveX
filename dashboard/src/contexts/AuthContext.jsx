@@ -2,29 +2,69 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { authApi, TOKEN_STORAGE_KEY } from '../api/api';
 
 const AuthContext = createContext(null);
+const SESSION_USER_KEY = 'observex_session_user';
+
+function readCachedUser() {
+    try {
+        const raw = sessionStorage.getItem(SESSION_USER_KEY);
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+}
+
+function writeCachedUser(nextUser) {
+    try {
+        if (nextUser) {
+            sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(nextUser));
+        } else {
+            sessionStorage.removeItem(SESSION_USER_KEY);
+        }
+    } catch {
+        // ignore storage errors
+    }
+}
 
 export function AuthProvider({ children, onUnauthorized }) {
-    const [user, setUser] = useState(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const [user, setUserState] = useState(() => readCachedUser());
+    const [isLoading, setIsLoading] = useState(() => !readCachedUser());
+
+    const setUser = useCallback((nextOrUpdater) => {
+        setUserState((prev) => {
+            const next = typeof nextOrUpdater === 'function' ? nextOrUpdater(prev) : nextOrUpdater;
+            writeCachedUser(next);
+            return next;
+        });
+    }, []);
 
     const fetchProfile = useCallback(async (signal) => {
         const response = await authApi.getProfile({ signal });
         setUser(response.data);
         return response.data;
-    }, []);
+    }, [setUser]);
 
     useEffect(() => {
         const controller = new AbortController();
+        let active = true;
+
         fetchProfile(controller.signal)
             .catch((err) => {
-                if (err.name !== 'CanceledError' && err.name !== 'AbortError') {
+                if (active && err.name !== 'CanceledError' && err.name !== 'AbortError') {
                     setUser(null);
                     localStorage.removeItem(TOKEN_STORAGE_KEY);
                 }
             })
-            .finally(() => setIsLoading(false));
-        return () => controller.abort();
-    }, [fetchProfile]);
+            .finally(() => {
+                if (active) {
+                    setIsLoading(false);
+                }
+            });
+
+        return () => {
+            active = false;
+            controller.abort();
+        };
+    }, [fetchProfile, setUser]);
 
     useEffect(() => {
         const handle401 = () => {
@@ -34,7 +74,7 @@ export function AuthProvider({ children, onUnauthorized }) {
         };
         window.addEventListener('auth:unauthorized', handle401);
         return () => window.removeEventListener('auth:unauthorized', handle401);
-    }, [onUnauthorized]);
+    }, [onUnauthorized, setUser]);
 
     const login = useCallback(async (credentials) => {
         const response = await authApi.login(credentials);
@@ -53,7 +93,7 @@ export function AuthProvider({ children, onUnauthorized }) {
         localStorage.removeItem(TOKEN_STORAGE_KEY);
         setUser(null);
         onUnauthorized?.();
-    }, [onUnauthorized]);
+    }, [onUnauthorized, setUser]);
 
     const refreshProfile = useCallback(() => fetchProfile(), [fetchProfile]);
 
@@ -69,7 +109,7 @@ export function AuthProvider({ children, onUnauthorized }) {
         logout,
         refreshProfile,
         setUser,
-    }), [user, isLoading, login, logout, refreshProfile]);
+    }), [user, isLoading, login, logout, refreshProfile, setUser]);
 
     return (
         <AuthContext.Provider value={value}>

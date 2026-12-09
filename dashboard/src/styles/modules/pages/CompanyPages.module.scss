@@ -68,30 +68,31 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: #ffffff !important;
+  color: var(--btn-secondary-color) !important;
   font-family: var(--font-body);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 500;
   text-decoration: none;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 0.42rem 0.95rem;
-  border-radius: 7px;
+  background: var(--btn-secondary-bg);
+  border: 1px solid var(--btn-secondary-border);
+  box-shadow: var(--btn-secondary-shadow);
+  padding: 0.46rem 1.05rem;
+  border-radius: 9999px;
   margin-bottom: 1.6rem;
-  transition: all 0.25s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
   cursor: pointer;
 
   &:link,
   &:visited {
-    color: #ffffff !important;
+    color: var(--btn-secondary-color) !important;
   }
 
   &:hover,
   &:focus,
   &:active {
     color: #ffffff !important;
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.15);
-    transform: translateX(-4px);
+    background: var(--btn-secondary-hover-bg);
+    border-color: var(--btn-secondary-hover-border);
+    transform: translateX(-3px);
   }
 }

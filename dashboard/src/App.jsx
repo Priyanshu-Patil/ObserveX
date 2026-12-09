@@ -10,7 +10,6 @@ import { ToastProvider } from './contexts/ToastContext';
 import { PwaProvider } from './contexts/PwaContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import ScrollToTop from './components/ScrollToTop';
-import PwaInstallBanner from './components/pwa/PwaInstallBanner';
 import OfflineIndicator from './components/pwa/OfflineIndicator';
 
 
@@ -208,7 +207,6 @@ function App() {
                             <ScrollToTop />
                             <OfflineIndicator />
                             <AppWithProviders />
-                            <PwaInstallBanner />
                         </BrowserRouter>
                     </ToastProvider>
                 </PwaProvider>

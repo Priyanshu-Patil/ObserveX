@@ -1,17 +1,23 @@
 /* ============================================================
-   Global CSS reset and theme utilities.
+   Global CSS reset, Tailwind CSS v4, and theme utilities.
    CSS custom properties (theme tokens) are defined in:
      src/styles/_colors.scss (loaded via main.scss).
    ============================================================ */
 
-/* Box-model reset */
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-    border-width: 0;
-    border-style: solid;
-    border-color: hsl(var(--border));
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@layer base {
+    /* Box-model reset */
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+        border-width: 0;
+        border-style: solid;
+        border-color: hsl(var(--border));
+    }
 }
 
 /* Theme transition (targeted definitions to optimize rendering performance) */
@@ -26,6 +32,15 @@ html {
     text-rendering: optimizeLegibility;
     scroll-behavior: auto;
     background-color: #000000;
+}
+
+html.theme-light {
+    background-color: #f1f5f9;
+}
+
+html.theme-light ::selection {
+    background-color: rgba(105, 56, 239, 0.16);
+    color: #0f172a;
 }
 
 html.lenis,

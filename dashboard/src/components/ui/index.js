@@ -24,6 +24,11 @@ export { ActivityTimeline } from './ActivityTimeline';
 export { ApiKeyCard } from './ApiKeyCard';
 export { ExportMenu } from './ExportMenu';
 export { DeleteClientModal } from './DeleteClientModal';
+export { AiSearchHero } from './ai-search-hero';
+export { CardDeal } from './card-deal';
+export { HowItWorks } from './how-it-works';
+export { HalftoneWordmarkFooter } from './halftone-wordmark-footer';
+export { GlowHorizon, AnimatedTitle, GlowHorizonWelcome } from './glow-horizon';
 export { default as SpecularButton } from './SpecularButton';
 export {
   CodeBlock,
