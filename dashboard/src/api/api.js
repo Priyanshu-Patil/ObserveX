@@ -24,8 +24,11 @@ api.interceptors.response.use(
     (response) => response,
     (error) => {
         const url = error.config?.url || '';
-        const isLoginOrOnboard = url.includes('/auth/login') || url.includes('/auth/onboard-super-admin');
-        if (error.response?.status === 401 && !isLoginOrOnboard) {
+        const isAuthCheckOrLogin =
+            url.includes('/auth/login') ||
+            url.includes('/auth/onboard-super-admin') ||
+            url.includes('/auth/profile');
+        if (error.response?.status === 401 && !isAuthCheckOrLogin) {
             localStorage.removeItem(TOKEN_STORAGE_KEY);
             window.dispatchEvent(new Event('auth:unauthorized'));
         }

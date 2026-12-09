@@ -75,6 +75,17 @@ function AuthenticatedRoutes({ onLogout }) {
     );
 }
 
+function isProtectedPath(pathname) {
+    return (
+        pathname.startsWith('/client') ||
+        pathname.startsWith('/analytics') ||
+        pathname.startsWith('/admin') ||
+        pathname === '/settings' ||
+        pathname === '/activity' ||
+        pathname.startsWith('/integrations')
+    );
+}
+
 function AuthGate() {
     const { isLoading, isAuthenticated, logout } = useAuth();
     const queryClient = useQueryClient();
@@ -87,10 +98,10 @@ function AuthGate() {
         navigate('/', { replace: true });
     }, [logout, queryClient, navigate]);
 
-    if (isLoading) {
+    if (isLoading && isProtectedPath(location.pathname)) {
         return (
             <div style={{ height: '100vh', display: 'grid', placeItems: 'center' }}>
-                <PageFallback message="Checking authentication..." subtitle="Verifying session credentials" />
+                <PageFallback message="Loading view..." subtitle="Preparing dashboard analytics" />
             </div>
         );
     }

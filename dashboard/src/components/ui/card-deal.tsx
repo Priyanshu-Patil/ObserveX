@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 export type DealCard = {
   /** The card's face. It fills the card, so size type with container units (cqw) if you like. It's drawn twice:
@@ -40,13 +40,24 @@ type Props = {
   className?: string;
 };
 
-const SEG = 24; // strips per card, so the curl reads as one smooth bend
+const SEG = 12; // strips per card on desktop, balancing smooth curl with low DOM weight
 const HALF = SEG / 2;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-/** A card's face: plain, the same face filled with the light under a soft mask, and the shading. */
-function Face({ card }: { card: DealCard }) {
+/** A card's face: plain, and (on desktop) the same face filled with the light under a soft mask. */
+function Face({ card, lite = false }: { card: DealCard; lite?: boolean }) {
+  if (lite) {
+    return (
+      <>
+        <div className="absolute inset-0">{card.content}</div>
+        <span
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "var(--tint)", opacity: "calc(var(--fill) * 0.22)" }}
+        />
+      </>
+    );
+  }
   return (
     <>
       <div className="absolute inset-0">{card.content}</div>
@@ -156,6 +167,11 @@ export function CardDeal({
 }: Props) {
   const section = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(min-width: 768px) and (pointer: fine)").matches
+      : false,
+  );
   const settings = useRef({
     columns,
     aspect,
@@ -169,9 +185,19 @@ export function CardDeal({
   });
 
   useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px) and (pointer: fine)");
+    const onChange = () => setIsDesktop(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
     const sec = section.current!;
     const pane = panel.current!;
     const els = [...pane.querySelectorAll<HTMLDivElement>("[data-card]")];
+    const stripsEls = els.map((el) => el.querySelector<HTMLElement>("[data-strips]"));
+    const flatEls = els.map((el) => el.querySelector<HTMLElement>("[data-flat]"));
     const light = pane.querySelector<HTMLDivElement>("[data-light]")!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const n = els.length;
@@ -278,35 +304,40 @@ export function CardDeal({
         const via = { x: g.x + s * W * 0.03, y: g.y + H * 0.3 };
         const x = u * u * from.x + 2 * u * e * via.x + e * e * g.x;
         const y = u * u * from.y + 2 * u * e * via.y + e * e * g.y;
-        const z = Math.sin(Math.PI * t) * 140;
-        // It comes in nearly edge on and steeply turned (clockwise on the left, the other way on the right), and
-        // untwists a little more slowly than it rises, so it's still turning as it lands.
         const v = (1 - t) ** 1.5;
-        const rx = 28 * v;
-        const ry = -s * 62 * v ** 1.3;
-        const rz = -s * 58 * v ** 1.2;
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
-        el.style.visibility = t <= 0 ? "hidden" : "visible";
+        const stripsEl = stripsEls[i];
+        const flatEl = flatEls[i];
 
-        // Curled on its inner edge (the side facing the middle of the grid), bending away like a sheet caught by
-        // the wind, and still a little curled until it's down.
-        const bend = reduced ? 0 : curl * (1 - t) ** 1.2;
-        const inner = bend / HALF;
-        const outer = (bend * 0.08) / HALF;
-        const flat = bend < 0.25;
-        (el.children[0] as HTMLElement).style.visibility = flat ? "hidden" : "";
-        (el.children[1] as HTMLElement).style.visibility = flat ? "" : "hidden";
-        el.style.setProperty("--r", (s < 0 ? inner : outer).toFixed(3));
-        el.style.setProperty("--l", (s < 0 ? outer : inner).toFixed(3));
-        const face =
-          Math.cos((ry * Math.PI) / 180) * Math.cos((rx * Math.PI) / 180);
-        el.style.setProperty("--sh", (0.35 * (1 - face * face)).toFixed(3));
-        const edge = Math.min(0.32, bend / 320).toFixed(3);
-        el.style.setProperty("--edge-r", s < 0 ? edge : "0");
-        el.style.setProperty("--edge-l", s < 0 ? "0" : edge);
-        // Tinted by the light in flight, and still for a beat after landing, going clean about as the next lands.
-        // The light fills it from the top right corner as it rises, then drains back into that corner, white
-        // coming up from the bottom left, about as the next card lands.
+        if (isDesktop && stripsEl) {
+          const z = Math.sin(Math.PI * t) * 140;
+          const rx = 28 * v;
+          const ry = -s * 62 * v ** 1.3;
+          const rz = -s * 58 * v ** 1.2;
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+          el.style.visibility = t <= 0 ? "hidden" : "visible";
+
+          const bend = reduced ? 0 : curl * (1 - t) ** 1.2;
+          const inner = bend / HALF;
+          const outer = (bend * 0.08) / HALF;
+          const flat = bend < 0.25;
+          stripsEl.style.visibility = flat ? "hidden" : "";
+          if (flatEl) flatEl.style.visibility = flat ? "" : "hidden";
+          el.style.setProperty("--r", (s < 0 ? inner : outer).toFixed(3));
+          el.style.setProperty("--l", (s < 0 ? outer : inner).toFixed(3));
+          const face =
+            Math.cos((ry * Math.PI) / 180) * Math.cos((rx * Math.PI) / 180);
+          el.style.setProperty("--sh", (0.35 * (1 - face * face)).toFixed(3));
+          const edge = Math.min(0.32, bend / 320).toFixed(3);
+          el.style.setProperty("--edge-r", s < 0 ? edge : "0");
+          el.style.setProperty("--edge-l", s < 0 ? "0" : edge);
+        } else {
+          const rz = -s * 14 * v ** 1.2;
+          const sc = 0.92 + 0.08 * e;
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0px) rotate(${rz.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+          el.style.visibility = t <= 0 ? "hidden" : "visible";
+          if (flatEl) flatEl.style.visibility = "";
+        }
+
         el.style.setProperty(
           "--fill",
           (reduced
@@ -318,19 +349,19 @@ export function CardDeal({
       });
       pane.style.setProperty("--form", landed.toFixed(3));
 
-      // The light behind the grid: it follows the pointer once the cards are down, and rests in the middle when
-      // the pointer is away.
-      const k = 1 - Math.exp(-dt * 6);
-      glow.x += (glow.tx - glow.x) * k;
-      glow.y += (glow.ty - glow.y) * k;
-      light.style.setProperty("--gx", `${(W / 2 + glow.x).toFixed(1)}px`);
-      light.style.setProperty("--gy", `${(H / 2 + glow.y).toFixed(1)}px`);
+      if (isDesktop) {
+        const k = 1 - Math.exp(-dt * 6);
+        glow.x += (glow.tx - glow.x) * k;
+        glow.y += (glow.ty - glow.y) * k;
+        light.style.setProperty("--gx", `${(W / 2 + glow.x).toFixed(1)}px`);
+        light.style.setProperty("--gy", `${(H / 2 + glow.y).toFixed(1)}px`);
+      }
 
       // Rest once the scroll has eased in and the light has caught up with the pointer, or when off screen; a scroll,
       // the pointer or a resize wakes it.
       const moving =
         Math.abs(target - P) > 1e-4 ||
-        Math.abs(glow.tx - glow.x) + Math.abs(glow.ty - glow.y) > 0.5;
+        (isDesktop && Math.abs(glow.tx - glow.x) + Math.abs(glow.ty - glow.y) > 0.5);
       if (visible && moving) raf = requestAnimationFrame(frame);
       else running = false;
     };
@@ -372,18 +403,22 @@ export function CardDeal({
       glow.ty = box.y + box.h / 2;
       wake();
     };
-    onLeave();
-    pane.addEventListener("pointermove", onMove);
-    pane.addEventListener("pointerleave", onLeave);
+    if (isDesktop) {
+      onLeave();
+      pane.addEventListener("pointermove", onMove);
+      pane.addEventListener("pointerleave", onLeave);
+    }
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
       removeEventListener("scroll", wake);
       ro.disconnect();
-      pane.removeEventListener("pointermove", onMove);
-      pane.removeEventListener("pointerleave", onLeave);
+      if (isDesktop) {
+        pane.removeEventListener("pointermove", onMove);
+        pane.removeEventListener("pointerleave", onLeave);
+      }
     };
-  }, [cards.length]);
+  }, [cards.length, isDesktop]);
 
   return (
     <section
@@ -420,30 +455,31 @@ export function CardDeal({
           }}
         />
         <div
-          className="pointer-events-none absolute top-1/2 left-1/2 h-0 w-0 [transform-style:preserve-3d]"
+          className={`pointer-events-none absolute top-1/2 left-1/2 h-0 w-0 ${isDesktop ? "[transform-style:preserve-3d]" : ""}`}
           aria-hidden="true"
         >
           {cards.map((card, i) => (
             <div
               key={i}
               data-card
-              className="absolute top-0 left-0 will-change-transform [transform-style:preserve-3d]"
+              className={`absolute top-0 left-0 will-change-transform ${isDesktop ? "[transform-style:preserve-3d]" : ""}`}
               style={{ visibility: "hidden" }}
             >
-              {/* Bent, the card is a chain of strips; flat, it's one face, so no seam shows along its edges. */}
-              <div
-                data-strips
-                className="absolute inset-0 [transform-style:preserve-3d]"
-              >
-                <Strip card={card} side={1} k={0} />
-                <Strip card={card} side={-1} k={0} />
-              </div>
+              {isDesktop && (
+                <div
+                  data-strips
+                  className="absolute inset-0 [transform-style:preserve-3d]"
+                >
+                  <Strip card={card} side={1} k={0} />
+                  <Strip card={card} side={-1} k={0} />
+                </div>
+              )}
               <div
                 data-flat
                 className="absolute inset-0 overflow-hidden"
-                style={{ borderRadius: "var(--radius)", visibility: "hidden" }}
+                style={{ borderRadius: "var(--radius)", visibility: isDesktop ? "hidden" : "visible" }}
               >
-                <Face card={card} />
+                <Face card={card} lite={!isDesktop} />
               </div>
             </div>
           ))}

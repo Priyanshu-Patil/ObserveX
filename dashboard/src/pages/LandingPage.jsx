@@ -876,7 +876,7 @@ export function LandingPage() {
               label="ObserveX MCP"
               mode="flap"
               variant="solid"
-              layout={isMobileMcp ? "stack" : "spread"}
+              layout="spread"
               color="#3b82f6"
               paperColor="#ffffff"
               size={folderScale}

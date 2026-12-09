@@ -142,7 +142,7 @@ const OBSERVEX_FEATURES: FeatureItem[] = [
   },
   {
     title: "Observability Hub",
-    desc: "See system-wide health, uptime, and throughput in a single view.",
+    desc: "See system wide health, uptime, and throughput in a single view.",
     svg: (
       <svg viewBox="0 0 240 84" fill="none" className="h-full w-full" aria-hidden="true">
         {/* Outer dashboard frame */}
@@ -150,8 +150,8 @@ const OBSERVEX_FEATURES: FeatureItem[] = [
         {/* Left gauge pane */}
         <rect x="24" y="16" width="66" height="52" rx="7" fill="var(--deal-bg,#ffffff)" stroke={INK_LINE} strokeWidth="1.2" />
         <path d="M39 50 A 18 18 0 1 1 75 50" stroke={INK_LINE} strokeWidth="3.5" strokeLinecap="round" />
-        <path d="M39 50 A 18 18 0 0 1 70 30" stroke={ACCENT} strokeWidth="3.5" strokeLinecap="round" />
-        <circle cx="57" cy="46" r="3" fill={ACCENT} />
+        <path d="M39 50 A 18 18 0 0 1 69.73 37.27" stroke={ACCENT} strokeWidth="3.5" strokeLinecap="round" />
+        <circle cx="57" cy="50" r="3" fill={ACCENT} />
         {/* Right upper bar pane */}
         <rect x="98" y="16" width="118" height="24" rx="6" fill="var(--deal-bg,#ffffff)" stroke={INK_LINE} strokeWidth="1.2" />
         <rect x="108" y="25" width="10" height="9" rx="2" fill={ACCENT_MID} />
@@ -261,8 +261,7 @@ export function FeaturesDealSection() {
           className="max-w-2xl"
           style={{
             opacity: "clamp(0, 1 - (var(--p) - 0.01) * 11, 1)",
-            translate: "0 calc(clamp(0, var(--p) - 0.01, 0.1) * -60svh)",
-            filter: "blur(calc(clamp(0, var(--p) - 0.01, 0.1) * 60px))",
+            translate: "0 calc(clamp(0, var(--p) - 0.01, 0.1) * -40svh)",
           }}
         >
           <h2 className="text-[clamp(1.85rem,6.5vw,4.15rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-balance">

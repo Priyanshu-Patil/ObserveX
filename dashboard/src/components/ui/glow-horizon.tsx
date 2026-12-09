@@ -289,13 +289,13 @@ export function GlowHorizonWelcome({
   line2 = "ObserveX",
 }: GlowHorizonWelcomeProps) {
   const location = useLocation();
-  const { isLoading, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const shouldReduceMotion = useReducedMotion() ?? false;
   const completedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
-  const isLandingRoute = location.pathname === "/" && !isLoading && !isAuthenticated;
+  const isLandingRoute = location.pathname === "/" && !isAuthenticated;
 
   const finish = () => {
     if (completedRef.current) return;
