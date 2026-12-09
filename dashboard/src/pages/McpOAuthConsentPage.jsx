@@ -35,7 +35,13 @@ export function McpOAuthConsentPage() {
                 scope,
             });
             if (res?.redirectTo) {
-                window.location.href = res.redirectTo;
+                const approvedUrl = new URL(res.redirectTo, window.location.origin);
+                if (approvedUrl.protocol === 'https:' || approvedUrl.protocol === 'http:') {
+                    window.location.href = approvedUrl.toString();
+                    return;
+                }
+                setError('Invalid redirect URL returned by authorization server');
+                setSubmitting(false);
             }
         } catch (err) {
             setError(err.response?.data?.error_description || err.response?.data?.message || 'Authorization failed');
@@ -47,10 +53,12 @@ export function McpOAuthConsentPage() {
         if (redirectUri) {
             try {
                 const target = new URL(redirectUri);
-                target.searchParams.set('error', 'access_denied');
-                if (state) target.searchParams.set('state', state);
-                window.location.href = target.toString();
-                return;
+                if (target.protocol === 'https:' || target.protocol === 'http:') {
+                    target.searchParams.set('error', 'access_denied');
+                    if (state) target.searchParams.set('state', state);
+                    window.location.href = target.toString();
+                    return;
+                }
             } catch {
                 // fallback
             }

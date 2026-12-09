@@ -109,16 +109,29 @@ export function ClientsListPage() {
                 if (!row.website) {
                     return <span className={styles.emptyVal}>—</span>;
                 }
-                const rawUrl = row.website.startsWith('http')
+                const candidate = /^https?:\/\//i.test(row.website)
                     ? row.website
                     : `https://${row.website}`;
+                let safeUrl = null;
+                try {
+                    const parsed = new URL(candidate);
+                    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                        safeUrl = parsed.toString();
+                    }
+                } catch {
+                    safeUrl = null;
+                }
                 const displayUrl = row.website
                     .replace(/^https?:\/\/(www\.)?/, '')
                     .replace(/\/$/, '');
 
+                if (!safeUrl) {
+                    return <span className={styles.websiteText}>{displayUrl}</span>;
+                }
+
                 return (
                     <a
-                        href={rawUrl}
+                        href={safeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={styles.websiteLink}

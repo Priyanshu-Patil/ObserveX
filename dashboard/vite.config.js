@@ -15,7 +15,7 @@ export default defineConfig({
         react(),
         VitePWA({
             registerType: 'autoUpdate',
-            injectRegister: 'auto',
+            injectRegister: 'script-defer',
             includeAssets: [
                 'favicon.ico',
                 'pwa-192x192.png',
@@ -146,6 +146,9 @@ export default defineConfig({
                     }
                     if (id.includes('node_modules/lucide-react')) {
                         return 'vendor-icons';
+                    }
+                    if (id.includes('node_modules/framer-motion')) {
+                        return 'vendor-motion';
                     }
                 },
             },

@@ -3,7 +3,7 @@ import { useDashboardQuery } from '../hooks/useDashboardQuery';
 import StatsGrid from '../components/StatsGrid';
 import TopEndpoints from '../components/TopEndpoints';
 import { ApiHitsChart, StatusDistributionChart } from '../components/charts';
-import { PageStatus } from '../components/ui';
+import { PageStatus } from '../components/ui/PageStatus';
 import styles from '../styles/modules/pages/PageComponents.module.scss';
 import MetaTags from '../components/MetaTags';
 

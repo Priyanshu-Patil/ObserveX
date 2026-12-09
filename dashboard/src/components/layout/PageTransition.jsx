@@ -16,28 +16,21 @@ export function PageTransition({ children, pageKey, className, mode = 'wait' }) 
         : {
               initial: {
                   opacity: 0,
-                  y: 10,
-                  scale: 0.996,
-                  filter: 'blur(3px)',
+                  y: 6,
               },
               animate: {
                   opacity: 1,
                   y: 0,
-                  scale: 1,
-                  filter: 'blur(0px)',
                   transition: {
-                      duration: 0.26,
+                      duration: 0.14,
                       ease: [0.22, 1, 0.36, 1],
                   },
               },
               exit: {
                   opacity: 0,
-                  y: -6,
-                  scale: 0.996,
-                  filter: 'blur(2px)',
                   transition: {
-                      duration: 0.16,
-                      ease: [0.22, 1, 0.36, 1],
+                      duration: 0.07,
+                      ease: 'easeOut',
                   },
               },
           };

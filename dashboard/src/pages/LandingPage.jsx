@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -18,10 +18,8 @@ import {
 } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import Lenis from "lenis";
-import "lenis/dist/lenis.css";
 import styles from "../styles/modules/pages/LandingPage.module.scss";
-import { Footer, Navbar } from "../components/layout";
+import { Navbar } from "../components/layout/Navbar";
 import MetaTags from "../components/MetaTags";
 import {
   CodeBlock,
@@ -32,12 +30,14 @@ import {
   CodeBlockFooter,
 } from "../components/ui/code-block";
 import { Button } from "../components/ui/Button";
-import Folder from "../components/ui/Folder";
-import FeaturesDealSection from "../components/FeaturesDealSection";
-import { AiSearchHero } from "../components/ui/ai-search-hero";
-import { HowItWorks } from "../components/ui/how-it-works";
 import { GlowHorizonWelcome } from "../components/ui/glow-horizon";
-import PwaInstallBanner from "../components/pwa/PwaInstallBanner";
+
+const Footer = lazy(() => import("../components/layout/Footer").then(m => ({ default: m.Footer })));
+const Folder = lazy(() => import("../components/ui/Folder"));
+const FeaturesDealSection = lazy(() => import("../components/FeaturesDealSection"));
+const AiSearchHero = lazy(() => import("../components/ui/ai-search-hero").then(m => ({ default: m.AiSearchHero })));
+const HowItWorks = lazy(() => import("../components/ui/how-it-works").then(m => ({ default: m.HowItWorks })));
+const PwaInstallBanner = lazy(() => import("../components/pwa/PwaInstallBanner"));
 
 // ─── ANIMATION VARIANTS ───────────────────────────────────────────────────────
 
@@ -245,7 +245,7 @@ const architecture = [
 const ICONS_MAP = {
   express: { src: "/icons/express.png", invert: true, alt: "Express.js" },
   nextjs: { src: "/icons/nextjs.png", invert: false, isNext: true, alt: "Next.js" },
-  fastapi: { src: "/icons/FastAPI.png", invert: false, alt: "FastAPI" },
+  fastapi: { src: "/icons/FastAPI.webp", invert: false, alt: "FastAPI" },
   nestjs: { src: "/icons/nestjs.png", invert: false, alt: "NestJS" },
   springboot: { src: "/icons/springboot.png", invert: false, alt: "Spring Boot" },
   golang: { src: "/icons/golang.png", invert: false, alt: "Go (Gin)" },
@@ -267,8 +267,11 @@ const renderTechIcon = (id, extraClass = "") => {
     <img
       src={meta.src}
       alt={meta.alt}
+      width={18}
+      height={18}
       className={classNames}
       loading="lazy"
+      decoding="async"
     />
   );
 };
@@ -729,23 +732,47 @@ export function LandingPage() {
   };
 
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1.0,
-      touchMultiplier: 1.5,
-      autoRaf: true,
-    });
+    if (typeof window === "undefined") return undefined;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    if (prefersReducedMotion || isCoarsePointer || window.innerWidth < 768) {
+      return undefined;
+    }
 
-    window.__lenis = lenis;
+    let lenis = null;
+    let cancelled = false;
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const [{ default: Lenis }] = await Promise.all([
+          import("lenis"),
+          import("lenis/dist/lenis.css"),
+        ]);
+        if (cancelled) return;
+        lenis = new Lenis({
+          duration: 1.2,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          orientation: "vertical",
+          gestureOrientation: "vertical",
+          smoothWheel: true,
+          wheelMultiplier: 1.0,
+          touchMultiplier: 1.5,
+          autoRaf: true,
+        });
+        window.__lenis = lenis;
+      } catch {
+        // ignore smooth-scroll load failure
+      }
+    }, 200);
 
     return () => {
-      lenis.destroy();
-      if (window.__lenis === lenis) {
-        window.__lenis = null;
+      cancelled = true;
+      window.clearTimeout(timer);
+      if (lenis) {
+        lenis.destroy();
+        if (window.__lenis === lenis) {
+          window.__lenis = null;
+        }
       }
     };
   }, []);
@@ -776,17 +803,21 @@ export function LandingPage() {
         onComplete={() => setShowWelcome(false)}
       />
 
-      {!showWelcome && <PwaInstallBanner />}
+      {!showWelcome && (
+        <Suspense fallback={null}>
+          <PwaInstallBanner />
+        </Suspense>
+      )}
 
       {/* ── NAV ── */}
       <Navbar />
 
-
+      <main>
       {/* ── HERO ── */}
       <section id="homepage" className={styles.hero}>
         <motion.div
-          initial="hidden"
-          animate={showWelcome ? "hidden" : "visible"}
+          initial={false}
+          animate="visible"
           variants={staggerContainer}
           style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}
         >
@@ -845,22 +876,26 @@ export function LandingPage() {
       </section>
 
       {/* ── FEATURES (CardDeal Scroll Showcase) ── */}
-      <FeaturesDealSection />
+      <Suspense fallback={null}>
+        <FeaturesDealSection />
+      </Suspense>
 
       {/* ── MCP INTEGRATION SHOWCASE ── */}
       <section id="mcp" className={styles.integrationsSection}>
         <div className={styles.integrationsInner} style={{ textAlign: "center" }}>
-          <AiSearchHero
-            theme="dark"
-            variant="mcp"
-            triggerOnView
-            className="bg-transparent py-2 sm:py-4"
-            subtitle="Query live API traffic, latency spikes, and error breakdowns directly from Antigravity, Cursor, Claude, ChatGPT, VS Code, Windsurf, Zed, or Cline via ObserveX MCP."
-            primaryCtaText="Connect MCP"
-            secondaryCtaText="Read MCP Docs"
-            onPrimaryClick={() => navigate("/login")}
-            onSecondaryClick={() => navigate("/docs")}
-          />
+          <Suspense fallback={null}>
+            <AiSearchHero
+              theme="dark"
+              variant="mcp"
+              triggerOnView
+              className="bg-transparent py-2 sm:py-4"
+              subtitle="Query live API traffic, latency spikes, and error breakdowns directly from Antigravity, Cursor, Claude, ChatGPT, VS Code, Windsurf, Zed, or Cline via ObserveX MCP."
+              primaryCtaText="Connect MCP"
+              secondaryCtaText="Read MCP Docs"
+              onPrimaryClick={() => navigate("/login")}
+              onSecondaryClick={() => navigate("/docs")}
+            />
+          </Suspense>
 
           {/* Interactive Classic Folder */}
           <div
@@ -872,8 +907,9 @@ export function LandingPage() {
               padding: isMobileMcp ? "2.75rem 0 1rem" : "2.5rem 0 1rem",
             }}
           >
-            <Folder
-              label="ObserveX MCP"
+            <Suspense fallback={null}>
+              <Folder
+                label="ObserveX MCP"
               mode="flap"
               variant="solid"
               layout="spread"
@@ -934,7 +970,8 @@ export function LandingPage() {
                   </div>
                 </div>
               ))}
-            </Folder>
+              </Folder>
+            </Suspense>
 
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.55rem", width: "100%", maxWidth: "100%" }}>
               <div
@@ -1064,7 +1101,9 @@ export function LandingPage() {
             </p>
           </motion.div>
 
-          <HowItWorks steps={workflow} />
+          <Suspense fallback={null}>
+            <HowItWorks steps={workflow} />
+          </Suspense>
         </div>
       </section>
 
@@ -1313,7 +1352,7 @@ export function LandingPage() {
                 <Zap size={20} />
               </div>
               <div className={styles.pillarContent}>
-                <h4>Asynchronous Ingestion</h4>
+                <h3>Asynchronous Ingestion</h3>
                 <p>Telemetry collection is offloaded via RabbitMQ message queues. Zero CPU blocking or thread stalls.</p>
               </div>
             </div>
@@ -1323,7 +1362,7 @@ export function LandingPage() {
                 <ShieldCheck size={20} />
               </div>
               <div className={styles.pillarContent}>
-                <h4>Zero PII Ingestion</h4>
+                <h3>Zero PII Ingestion</h3>
                 <p>Strict client-side header scrubbing. Authentication tokens and request bodies stay in your VPC.</p>
               </div>
             </div>
@@ -1333,7 +1372,7 @@ export function LandingPage() {
                 <Code2 size={20} />
               </div>
               <div className={styles.pillarContent}>
-                <h4>Universal Ingestion API</h4>
+                <h3>Universal Ingestion API</h3>
                 <p>Any language, Lambda, CLI tool, or edge worker can stream telemetry via raw RFC 7231 HTTP POST.</p>
               </div>
             </div>
@@ -1408,6 +1447,9 @@ export function LandingPage() {
                         <img
                           src={item.icon}
                           alt=""
+                          width={16}
+                          height={16}
+                          decoding="async"
                           className={`${styles.codeTabIcon} ${item.invert ? styles.techIconInvert : ""}`}
                         />
                       )}
@@ -1429,6 +1471,9 @@ export function LandingPage() {
                     <img
                       src={CODE_EXAMPLES[activeTab].icon}
                       alt=""
+                      width={14}
+                      height={14}
+                      decoding="async"
                       className={`${styles.codeFileMiniIcon} ${
                         CODE_EXAMPLES[activeTab].invert ? styles.techIconInvert : ""
                       }`}
@@ -1645,7 +1690,7 @@ export function LandingPage() {
             className={styles.faqFooterCard}
           >
             <div className={styles.faqFooterText}>
-              <h4>Still have questions?</h4>
+              <h3>Still have questions?</h3>
               <p>
                 Can't find the answer you're looking for? Reach out to our engineering team or explore the docs.
               </p>
@@ -1698,9 +1743,12 @@ export function LandingPage() {
           </div>
         </motion.div>
       </section>
+      </main>
 
       {/* ── FOOTER ── */}
-      <Footer />
+      <Suspense fallback={null}>
+        <Footer />
+      </Suspense>
     </div>
   );
 }

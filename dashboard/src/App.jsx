@@ -1,10 +1,10 @@
 import { useCallback, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import Login from './components/Login';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { DashboardLayout, PageTransition, NavigationProgressBar } from './components/layout';
-import { PageFallback } from './components/ui';
+import { PageTransition } from './components/layout/PageTransition';
+import { NavigationProgressBar } from './components/layout/NavigationProgressBar';
+import { PageFallback } from './components/ui/PageFallback';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { PwaProvider } from './contexts/PwaContext';
@@ -14,6 +14,8 @@ import OfflineIndicator from './components/pwa/OfflineIndicator';
 
 
 import LandingPage from './pages/LandingPage';
+const Login = lazy(() => import('./components/Login'));
+const DashboardLayout = lazy(() => import('./components/layout/DashboardLayout').then(m => ({ default: m.DashboardLayout })));
 const OnboardSuperAdminPage = lazy(() => import('./pages/OnboardSuperAdminPage').then(m => ({ default: m.OnboardSuperAdminPage })));
 const ClientDashboardPage = lazy(() => import('./pages/ClientDashboardPage').then(m => ({ default: m.ClientDashboardPage })));
 const AnalyticsOverviewPage = lazy(() => import('./pages/AnalyticsOverviewPage').then(m => ({ default: m.AnalyticsOverviewPage })));
@@ -98,7 +100,13 @@ function AuthGate() {
         navigate('/', { replace: true });
     }, [logout, queryClient, navigate]);
 
-    if (isLoading && isProtectedPath(location.pathname)) {
+    if (isLoading && (
+        isProtectedPath(location.pathname) ||
+        location.pathname === '/' ||
+        location.pathname === '/login' ||
+        location.pathname === '/forgot-password' ||
+        location.pathname === '/onboard-super-admin'
+    )) {
         return (
             <div style={{ height: '100vh', display: 'grid', placeItems: 'center' }}>
                 <PageFallback message="Loading view..." subtitle="Preparing dashboard analytics" />

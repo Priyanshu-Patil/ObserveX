@@ -57,11 +57,12 @@ export function AnalyticsOverviewPage() {
             : { clientId };
         if (dateRange === 'all') {
             p.allTime = 'true';
-        } else {
-            const now = new Date();
-            const start = new Date();
-            if (dateRange === '24h') start.setHours(start.getHours() - 24);
-            else if (dateRange === '7d') start.setDate(start.getDate() - 7);
+        } else if (dateRange !== '24h') {
+            // Bucket to the current minute so navigating back hits React Query's cache
+            const bucketMs = Math.floor(Date.now() / 60000) * 60000;
+            const now = new Date(bucketMs);
+            const start = new Date(bucketMs);
+            if (dateRange === '7d') start.setDate(start.getDate() - 7);
             else if (dateRange === '30d') start.setDate(start.getDate() - 30);
             p.startTime = start.toISOString();
             p.endTime = now.toISOString();

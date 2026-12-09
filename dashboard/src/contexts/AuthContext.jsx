@@ -3,6 +3,7 @@ import { authApi, TOKEN_STORAGE_KEY } from '../api/api';
 
 const AuthContext = createContext(null);
 const SESSION_USER_KEY = 'observex_session_user';
+const SESSION_HINT_KEY = 'observex_has_session';
 
 function readCachedUser() {
     try {
@@ -17,17 +18,33 @@ function writeCachedUser(nextUser) {
     try {
         if (nextUser) {
             sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(nextUser));
+            localStorage.setItem(SESSION_HINT_KEY, '1');
         } else {
             sessionStorage.removeItem(SESSION_USER_KEY);
+            localStorage.removeItem(SESSION_HINT_KEY);
         }
     } catch {
         // ignore storage errors
     }
 }
 
+function hasPersistedSession() {
+    try {
+        return Boolean(
+            localStorage.getItem(TOKEN_STORAGE_KEY) ||
+            localStorage.getItem(SESSION_HINT_KEY)
+        );
+    } catch {
+        return false;
+    }
+}
+
 export function AuthProvider({ children, onUnauthorized }) {
     const [user, setUserState] = useState(() => readCachedUser());
-    const [isLoading, setIsLoading] = useState(() => !readCachedUser());
+    const [isLoading, setIsLoading] = useState(() => {
+        if (readCachedUser()) return false;
+        return hasPersistedSession();
+    });
 
     const setUser = useCallback((nextOrUpdater) => {
         setUserState((prev) => {
@@ -44,6 +61,20 @@ export function AuthProvider({ children, onUnauthorized }) {
     }, [setUser]);
 
     useEffect(() => {
+        const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
+        const isProtectedRoute =
+            pathname.startsWith('/client') ||
+            pathname.startsWith('/analytics') ||
+            pathname.startsWith('/admin') ||
+            pathname === '/settings' ||
+            pathname === '/activity' ||
+            pathname.startsWith('/integrations');
+
+        if (!hasPersistedSession() && !readCachedUser() && !isProtectedRoute) {
+            setIsLoading(false);
+            return undefined;
+        }
+
         const controller = new AbortController();
         let active = true;
 

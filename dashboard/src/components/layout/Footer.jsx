@@ -164,8 +164,12 @@ export function Footer({ style, preset }) {
       aria-label="ObserveX Home"
     >
       <img
-        src="/Logo-Dark.png"
+        src="/Logo-Dark.webp"
         alt="ObserveX"
+        width={146}
+        height={32}
+        loading="lazy"
+        decoding="async"
         className="w-[146px] max-w-full h-auto object-contain opacity-95 hover:opacity-100 transition-opacity duration-200"
         style={{ filter: "brightness(0) invert(1)" }}
       />

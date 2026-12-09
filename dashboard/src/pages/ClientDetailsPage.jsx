@@ -295,18 +295,18 @@ export function ClientDetailsPage() {
                         <div className={`${styles.metaItem} ${styles.metaFull}`}>
                             <span className={styles.metaLabel}><Globe size={12} /> Website</span>
                             <span className={styles.metaValue}>
-                                {client?.website ? (
+                                {client?.website && /^https?:\/\//i.test(client.website) ? (
                                     <a
                                         href={client.website}
                                         target="_blank"
-                                        rel="noreferrer"
+                                        rel="noopener noreferrer"
                                         className={styles.externalLink}
                                     >
                                         {client.website}
                                         <ExternalLink size={13} />
                                     </a>
                                 ) : (
-                                    '—'
+                                    client?.website || '—'
                                 )}
                             </span>
                         </div>

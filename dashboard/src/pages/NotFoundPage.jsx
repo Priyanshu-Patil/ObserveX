@@ -18,7 +18,7 @@ export function NotFoundPage() {
 
       <div className={styles.card}>
         <Link to={isAuthenticated ? "/client/dashboard" : "/"}>
-          <img src="/Logo-Dark.png" alt="ObserveX" className={styles.logo} />
+          <img src="/Logo-Dark.webp" alt="ObserveX" decoding="async" className={styles.logo} />
         </Link>
 
         <div className={styles.code}>404</div>

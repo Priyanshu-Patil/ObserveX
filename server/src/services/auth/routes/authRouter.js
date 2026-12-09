@@ -45,6 +45,18 @@ const passwordResetLimiter = rateLimit({
     legacyHeaders: false
 });
 
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 30,
+    message: {
+        success: false,
+        message: 'Too many login attempts, please try again later',
+        statusCode: 429
+    },
+    standardHeaders: true,
+    legacyHeaders: false
+});
+
 router.post("/onboard-super-admin",
     requestLogger,
     onboardLimiter,
@@ -62,6 +74,7 @@ router.post("/register",
 
 router.post("/login",
     requestLogger,
+    loginLimiter,
     validate(loginSchema),
     (req, res, next) => authController.login(req, res, next)
 );

@@ -30,8 +30,26 @@ app.set('trust proxy', 1);
 app.use(helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
+const allowedCorsOrigins = new Set([
+    config.appUrl,
+    'https://observe-x.vercel.app',
+    ...(process.env.CORS_ORIGIN || '').split(',').map((o) => o.trim()).filter(Boolean),
+    ...(config.mcp?.allowedOrigins || []),
+].filter(Boolean));
+
 app.use(cors({
-    origin: true,
+    origin(origin, callback) {
+        if (!origin) {
+            return callback(null, true);
+        }
+        if (allowedCorsOrigins.has(origin)) {
+            return callback(null, true);
+        }
+        if (!config.isProduction && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+            return callback(null, true);
+        }
+        return callback(new Error('Not allowed by CORS'));
+    },
     credentials: true
 }));
 app.use(cookieParser())

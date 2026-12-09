@@ -59,7 +59,7 @@ export function Sidebar({ isOpen, onClose, onOpenRegisterModal }) {
   const { isSuperAdmin, isClientAdmin, clientId } = useAuth();
   const { isInstallable, isInstalled, installPwa } = usePwa();
   const logoSrc =
-    currentTheme === "dark" ? "/Logo-Dark.png" : "/Logo-Light.png";
+    currentTheme === "dark" ? "/Logo-Dark.webp" : "/Logo-Light.webp";
 
   const dashboardItems = [
     {
@@ -170,6 +170,7 @@ export function Sidebar({ isOpen, onClose, onOpenRegisterModal }) {
               <img
                 src={logoSrc}
                 alt="ObserveX logo"
+                decoding="async"
                 className={styles.logoImage}
               />
             </div>

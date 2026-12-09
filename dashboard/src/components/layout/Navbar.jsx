@@ -19,8 +19,11 @@ export function Navbar() {
       <nav className={`${styles.nav} ${isDocs ? styles.navDocs : ""}`}>
         <div className={styles.navLogo} onClick={() => navigate("/", { viewTransition: true })}>
           <img
-            src="/Logo-Dark.png"
+            src="/Logo-Dark.webp"
             alt="ObserveX"
+            width={146}
+            height={32}
+            decoding="async"
             className={styles.logoText}
           />
         </div>
@@ -79,7 +82,7 @@ export function Navbar() {
               type="button"
               className={styles.navInstall}
               onClick={installPwa}
-              aria-label="Install ObserveX App"
+              title="Install ObserveX App"
             >
               <Download size={13} aria-hidden="true" />
               <span>Install App</span>
@@ -88,7 +91,7 @@ export function Navbar() {
           <button
             type="button"
             className={styles.navSignIn}
-            aria-label="Log in to ObserveX"
+            title="Log in to ObserveX"
             onClick={() => navigate("/login", { viewTransition: true })}
           >
             Login
@@ -168,7 +171,7 @@ export function Navbar() {
                 justifyContent: "center",
                 gap: "8px",
               }}
-              aria-label="Install ObserveX App"
+              title="Install ObserveX App"
             >
               <Download size={16} />
               <span>Install App</span>

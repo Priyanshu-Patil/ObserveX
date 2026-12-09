@@ -55,7 +55,7 @@ export function AuthCard({ title, description, children, footer }) {
     return (
         <div className={styles.loginCard}>
             <div className={styles.cardHeader}>
-                <img src="/Logo-Dark.png" alt="ObserveX" className={styles.logoImage} />
+                <img src="/Logo-Dark.webp" alt="ObserveX" decoding="async" className={styles.logoImage} />
                 <h1 className={styles.title}>{title}</h1>
                 {description && <p className={styles.description}>{description}</p>}
             </div>

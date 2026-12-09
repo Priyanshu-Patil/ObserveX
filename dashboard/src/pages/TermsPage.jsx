@@ -1,7 +1,8 @@
 import { useNavigate, Link } from "react-router-dom";
 import styles from "../styles/modules/pages/LandingPage.module.scss";
 import pageStyles from "../styles/modules/pages/CompanyPages.module.scss";
-import { Footer, Navbar } from "../components/layout";
+import { Navbar } from "../components/layout/Navbar";
+import { Footer } from "../components/layout/Footer";
 import MetaTags from "../components/MetaTags";
 
 
@@ -23,7 +24,7 @@ export function TermsPage() {
       <Navbar />
 
       {/* ── CONTENT ── */}
-      <div className={pageStyles.contentContainer}>
+      <main className={pageStyles.contentContainer}>
         <Link to="/" className={pageStyles.backButton}>
           ← Return to Homepage
         </Link>
@@ -80,7 +81,7 @@ export function TermsPage() {
             </p>
           </section>
         </div>
-      </div>
+      </main>
 
       {/* ── FOOTER ── */}
       <Footer />
