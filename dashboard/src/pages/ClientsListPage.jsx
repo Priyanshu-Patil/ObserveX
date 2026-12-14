@@ -19,6 +19,7 @@ import { SearchInput } from '../components/ui/SearchInput';
 import { DataTable } from '../components/ui/DataTable';
 import { Button } from '../components/ui/Button';
 import { DeleteClientModal } from '../components/ui/DeleteClientModal';
+import { AnimatedCounter } from '@/components/arc/animated-counter/animated-counter';
 
 import { useDebounce } from '../hooks/useDebounce';
 import { clientApi } from '../api/api';
@@ -262,7 +263,9 @@ export function ClientsListPage() {
                 <div className={styles.statCard}>
                     <div className={styles.statInfo}>
                         <span className={styles.statTitle}>Total Clients</span>
-                        <span className={styles.statValue}>{clients.length}</span>
+                        <span className={styles.statValue}>
+                            <AnimatedCounter value={clients.length} animateOnView />
+                        </span>
                     </div>
                     <div className={`${styles.iconWrapper} ${styles.iconPrimary}`}>
                         <Building2 size={20} />
@@ -272,7 +275,9 @@ export function ClientsListPage() {
                 <div className={styles.statCard}>
                     <div className={styles.statInfo}>
                         <span className={styles.statTitle}>Active Clients</span>
-                        <span className={styles.statValue}>{activeCount}</span>
+                        <span className={styles.statValue}>
+                            <AnimatedCounter value={activeCount} animateOnView />
+                        </span>
                     </div>
                     <div className={`${styles.iconWrapper} ${styles.iconSuccess}`}>
                         <CheckCircle2 size={20} />
@@ -282,7 +287,9 @@ export function ClientsListPage() {
                 <div className={styles.statCard}>
                     <div className={styles.statInfo}>
                         <span className={styles.statTitle}>Disabled Clients</span>
-                        <span className={styles.statValue}>{disabledCount}</span>
+                        <span className={styles.statValue}>
+                            <AnimatedCounter value={disabledCount} animateOnView />
+                        </span>
                     </div>
                     <div className={`${styles.iconWrapper} ${styles.iconMuted}`}>
                         <AlertCircle size={20} />

@@ -183,13 +183,13 @@ const faqs = [
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 
-// Live endpoints table (replaces "currencies")
+// Live endpoint telemetry items
 const endpoints = [
-  { method: "GET", path: "/api/users", latency: "82ms", status: 200 },
-  { method: "POST", path: "/api/auth/login", latency: "145ms", status: 200 },
-  { method: "GET", path: "/api/analytics", latency: "98ms", status: 200 },
-  { method: "POST", path: "/api/payments", latency: "210ms", status: 201 },
-  { method: "GET", path: "/api/reports", latency: "76ms", status: 200 },
+  { method: "GET", path: "/api/users", latency: "82ms", latencyPct: 39, status: 200, service: "auth-core", traceId: "tr_91a4f2" },
+  { method: "POST", path: "/api/auth/login", latency: "145ms", latencyPct: 69, status: 200, service: "identity-edge", traceId: "tr_72c8b1" },
+  { method: "GET", path: "/api/analytics", latency: "98ms", latencyPct: 47, status: 200, service: "metrics-api", traceId: "tr_38e1d9" },
+  { method: "POST", path: "/api/payments", latency: "210ms", latencyPct: 100, status: 201, service: "billing-gw", traceId: "tr_54b0e7" },
+  { method: "GET", path: "/api/reports", latency: "76ms", latencyPct: 36, status: 200, service: "export-worker", traceId: "tr_19f6c3" },
 ];
 
 // 4-step monitoring workflow
@@ -232,13 +232,80 @@ const workflow = [
   },
 ];
 
-// Architecture flow nodes
-const architecture = [
-  "Application",
-  "ObserveX Ingestion API",
-  "Analytics Engine",
-  "Real-Time Dashboard",
+// Architecture capabilities
+const scaleHighlights = [
+  {
+    id: "ingestion",
+    title: "High-Throughput Ingestion",
+    text: "High-throughput ingestion handles millions of API events seamlessly. Non-blocking SDK middlewares batch and stream telemetry with near-zero overhead on your request lifecycle.",
+  },
+  {
+    id: "aggregation",
+    title: "Millisecond Analytics",
+    text: "Our analytics engine aggregates latency percentiles, status distributions, and error spikes in milliseconds—turning raw request logs into structured, queryable insights.",
+  },
+  {
+    id: "realtime",
+    title: "Real-Time Dashboards",
+    text: "Real-time dashboards update continuously without a page refresh. Spot endpoint regressions, traffic surges, and failing routes the moment they happen across every service.",
+  },
 ];
+
+function renderCardBackdropSvg(id) {
+  switch (id) {
+    case "ingestion":
+    case "queue":
+      return (
+        <svg viewBox="0 0 180 120" fill="none" className={styles.scaleCardBackdropSvg}>
+          <path d="M12 24 H84 L104 44 H168" stroke="rgba(168,85,247,0.45)" strokeWidth="1" strokeDasharray="3 3" />
+          <path d="M28 52 H108 L128 72 H172" stroke="rgba(129,140,248,0.4)" strokeWidth="1" />
+          <path d="M52 84 H132 L148 98 H174" stroke="rgba(168,85,247,0.3)" strokeWidth="1" strokeDasharray="2 4" />
+          <circle cx="84" cy="24" r="3" fill="#c084fc" />
+          <circle cx="108" cy="52" r="3" fill="#818cf8" />
+          <circle cx="132" cy="84" r="2.5" fill="#a855f7" />
+          <rect x="136" y="16" width="26" height="14" rx="2" stroke="rgba(192,132,252,0.45)" strokeWidth="1" />
+          <rect x="142" y="44" width="22" height="14" rx="2" stroke="rgba(129,140,248,0.4)" strokeWidth="1" />
+        </svg>
+      );
+    case "aggregation":
+    case "storage":
+      return (
+        <svg viewBox="0 0 180 120" fill="none" className={styles.scaleCardBackdropSvg}>
+          <path d="M20 96 H168 M20 72 H168 M20 48 H168 M20 24 H168" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+          <path d="M56 12 V108 M96 12 V108 M136 12 V108" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+          <path
+            d="M24 92 C 48 88, 62 62, 86 66 C 110 70, 124 34, 162 24"
+            stroke="rgba(192,132,252,0.65)"
+            strokeWidth="1.5"
+          />
+          <circle cx="86" cy="66" r="3" fill="#818cf8" />
+          <circle cx="162" cy="24" r="3.5" fill="#c084fc" />
+        </svg>
+      );
+    case "universal":
+      return (
+        <svg viewBox="0 0 180 120" fill="none" className={styles.scaleCardBackdropSvg}>
+          <rect x="64" y="18" width="96" height="68" rx="3" stroke="rgba(168,85,247,0.35)" strokeWidth="1" />
+          <path d="M64 32 H160" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+          <path d="M78 48 H124 M78 60 H144 M78 72 H110" stroke="rgba(192,132,252,0.45)" strokeWidth="1.2" strokeLinecap="round" />
+          <circle cx="74" cy="25" r="2" fill="#c084fc" />
+          <circle cx="82" cy="25" r="2" fill="#818cf8" />
+        </svg>
+      );
+    case "realtime":
+    case "security":
+    default:
+      return (
+        <svg viewBox="0 0 180 120" fill="none" className={styles.scaleCardBackdropSvg}>
+          <circle cx="136" cy="34" r="16" stroke="rgba(192,132,252,0.45)" strokeWidth="1" />
+          <circle cx="136" cy="34" r="32" stroke="rgba(129,140,248,0.3)" strokeWidth="1" strokeDasharray="3 3" />
+          <circle cx="136" cy="34" r="48" stroke="rgba(168,85,247,0.2)" strokeWidth="1" />
+          <circle cx="136" cy="34" r="3.5" fill="#c084fc" />
+          <path d="M136 34 L168 14" stroke="rgba(192,132,252,0.5)" strokeWidth="1" />
+        </svg>
+      );
+  }
+}
 
 // ─── INTEGRATIONS ECOSYSTEM DATA ─────────────────────────────────────────────
 
@@ -698,6 +765,9 @@ export function LandingPage() {
     typeof window !== "undefined" ? (window.innerWidth < 640 ? 0.95 : window.innerWidth < 900 ? 1.1 : 1.3) : 1.3
   );
   const [copiedInstallCmd, setCopiedInstallCmd] = useState(false);
+  const [endpointFilter, setEndpointFilter] = useState("ALL");
+  const [selectedEndpointPath, setSelectedEndpointPath] = useState("/api/users");
+  const [heroEnv, setHeroEnv] = useState("prod");
 
   useEffect(() => {
     const updateScale = () => {
@@ -815,18 +885,26 @@ export function LandingPage() {
       <main>
       {/* ── HERO ── */}
       <section id="homepage" className={styles.hero}>
+        <div className={styles.heroSpotlight} aria-hidden="true" />
+
         <motion.div
           initial={false}
           animate="visible"
           variants={staggerContainer}
-          style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}
+          className={styles.heroInner}
         >
-          <motion.div variants={fadeInUp} className={styles.heroBadge}>
-            Real-Time API Monitoring Platform
+          <motion.div variants={fadeInUp} className={styles.heroEyebrowWrap}>
+            <span className={styles.heroEyebrowLineLeft} aria-hidden="true" />
+            <div className={styles.heroBadge}>
+              <span className={styles.heroBadgeDot} aria-hidden="true" />
+              <span>Real-Time API Monitoring Platform</span>
+            </div>
+            <span className={styles.heroEyebrowLineRight} aria-hidden="true" />
           </motion.div>
 
           <motion.h1 variants={fadeInUp} className={styles.heroTitle}>
-            Monitor Every API.<br />
+            Monitor Every API.
+            <br />
             <em>Detect Problems Before Users Notice.</em>
           </motion.h1>
 
@@ -846,31 +924,144 @@ export function LandingPage() {
             </Button>
           </motion.div>
 
-          {/* Dashboard preview cards */}
-          <motion.div variants={staggerContainer} className={styles.heroMockup}>
-            <motion.div variants={cardScale} whileHover={{ y: -6, scale: 1.02 }} className={styles.mockupCard}>
-              <div className={styles.cardLabel}>TOTAL REQUESTS</div>
-              <div className={styles.cardValue}>2.4M</div>
-              <div className={`${styles.cardBadge} ${styles.up}`}>↑ +12.5% this week</div>
-            </motion.div>
+          {/* Interactive 21st.dev-inspired Live Telemetry Console */}
+          <motion.div variants={cardScale} className={styles.heroConsole}>
+            <span className={styles.bpTickTopLeft} aria-hidden="true" />
+            <span className={styles.bpTickTopRight} aria-hidden="true" />
+            <span className={styles.bpTickBottomLeft} aria-hidden="true" />
+            <span className={styles.bpTickBottomRight} aria-hidden="true" />
 
-            <motion.div variants={cardScale} whileHover={{ y: -6, scale: 1.02 }} className={styles.mockupCard}>
-              <div className={styles.cardLabel}>AVERAGE LATENCY</div>
-              <div className={styles.cardValue}>142ms</div>
-              <div className={`${styles.cardBadge} ${styles.up}`}>● Healthy Performance</div>
-            </motion.div>
+            <div className={styles.heroConsoleBar}>
+              <div className={styles.heroConsoleStatus}>
+                <span className={styles.heroConsoleDot} aria-hidden="true" />
+                <span>
+                  {heroEnv === "prod"
+                    ? "observex-prod · us-east-1"
+                    : "observex-staging · eu-west-1"}
+                </span>
+              </div>
 
-            <motion.div variants={cardScale} whileHover={{ y: -6, scale: 1.02 }} className={styles.mockupCard}>
-              <div className={styles.cardLabel}>ERROR RATE</div>
-              <div className={styles.cardValue}>0.7%</div>
-              <div className={`${styles.cardBadge} ${styles.neutral}`}>● Within Threshold</div>
-            </motion.div>
+              <div className={styles.heroEnvSwitch} role="tablist" aria-label="Environment preview">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={heroEnv === "prod"}
+                  onClick={() => setHeroEnv("prod")}
+                  className={`${styles.heroEnvBtn} ${heroEnv === "prod" ? styles.heroEnvBtnActive : ""}`}
+                >
+                  Production
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={heroEnv === "staging"}
+                  onClick={() => setHeroEnv("staging")}
+                  className={`${styles.heroEnvBtn} ${heroEnv === "staging" ? styles.heroEnvBtnActive : ""}`}
+                >
+                  Staging
+                </button>
+              </div>
+            </div>
 
-            <motion.div variants={cardScale} whileHover={{ y: -6, scale: 1.02 }} className={styles.mockupCard}>
-              <div className={styles.cardLabel}>UPTIME</div>
-              <div className={styles.cardValue}>99.99%</div>
-              <div className={`${styles.cardBadge} ${styles.up}`}>↑ Last 30 Days</div>
-            </motion.div>
+            {(() => {
+              const isProd = heroEnv === "prod";
+              const metrics = isProd
+                ? [
+                    { label: "TOTAL REQUESTS", value: "2.4M", meta: "↑ +12.5% this week", accent: "purple" },
+                    { label: "AVERAGE LATENCY", value: "142ms", meta: "Healthy Performance", accent: "emerald" },
+                    { label: "ERROR RATE", value: "0.7%", meta: "Within Threshold", accent: "neutral" },
+                    { label: "UPTIME", value: "99.99%", meta: "Last 30 Days", accent: "emerald" },
+                  ]
+                : [
+                    { label: "TOTAL REQUESTS", value: "418K", meta: "↑ +8.2% this week", accent: "purple" },
+                    { label: "AVERAGE LATENCY", value: "96ms", meta: "Optimal Response", accent: "emerald" },
+                    { label: "ERROR RATE", value: "0.2%", meta: "Zero Regressions", accent: "neutral" },
+                    { label: "UPTIME", value: "100%", meta: "Last 30 Days", accent: "emerald" },
+                  ];
+
+              const traces = isProd
+                ? [
+                    { method: "GET", path: "/api/v1/users", status: "200", latency: "38ms" },
+                    { method: "POST", path: "/api/v1/checkout", status: "201", latency: "114ms" },
+                    { method: "GET", path: "/api/v1/metrics", status: "200", latency: "24ms" },
+                  ]
+                : [
+                    { method: "POST", path: "/api/v2/auth/token", status: "200", latency: "51ms" },
+                    { method: "GET", path: "/api/v2/webhooks", status: "200", latency: "29ms" },
+                    { method: "GET", path: "/api/v2/health", status: "200", latency: "12ms" },
+                  ];
+
+              return (
+                <>
+                  <div className={styles.heroKpiGrid}>
+                    {metrics.map((m) => (
+                      <div key={m.label} className={styles.heroKpiCell}>
+                        <div className={styles.heroKpiLabel}>{m.label}</div>
+                        <div className={styles.heroKpiValue}>{m.value}</div>
+                        <div
+                          className={`${styles.heroKpiMeta} ${
+                            m.accent === "emerald"
+                              ? styles.heroKpiMetaEmerald
+                              : m.accent === "purple"
+                                ? styles.heroKpiMetaPurple
+                                : ""
+                          }`}
+                        >
+                          {m.meta}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className={styles.heroConsoleLower}>
+                    <div className={styles.heroWaveBox} aria-hidden="true">
+                      <svg viewBox="0 0 420 96" fill="none" preserveAspectRatio="none" className={styles.heroWaveSvg}>
+                        <defs>
+                          <linearGradient id="heroWaveFill" x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse">
+                            <stop stopColor="rgba(168,85,247,0.34)" />
+                            <stop offset="1" stopColor="rgba(168,85,247,0)" />
+                          </linearGradient>
+                        </defs>
+                        <path
+                          d={
+                            isProd
+                              ? "M0 72 C 38 66, 62 42, 98 48 C 134 54, 158 26, 196 34 C 234 42, 268 18, 308 28 C 348 38, 384 14, 420 20 L 420 96 L 0 96 Z"
+                              : "M0 78 C 44 74, 76 58, 114 60 C 152 62, 184 40, 224 44 C 264 48, 304 28, 344 32 C 378 35, 400 22, 420 26 L 420 96 L 0 96 Z"
+                          }
+                          fill="url(#heroWaveFill)"
+                        />
+                        <path
+                          d={
+                            isProd
+                              ? "M0 72 C 38 66, 62 42, 98 48 C 134 54, 158 26, 196 34 C 234 42, 268 18, 308 28 C 348 38, 384 14, 420 20"
+                              : "M0 78 C 44 74, 76 58, 114 60 C 152 62, 184 40, 224 44 C 264 48, 304 28, 344 32 C 378 35, 400 22, 420 26"
+                          }
+                          stroke="#c084fc"
+                          strokeWidth="1.75"
+                        />
+                      </svg>
+                    </div>
+
+                    <div className={styles.heroTraceList}>
+                      {traces.map((t) => (
+                        <div key={t.path} className={styles.heroTraceRow}>
+                          <span
+                            className={`${styles.heroTraceMethod} ${
+                              t.method === "GET" ? styles.liveMethodGet : styles.liveMethodPost
+                            }`}
+                          >
+                            {t.method}
+                          </span>
+                          <span className={styles.heroTracePath}>{t.path}</span>
+                          <span className={styles.heroTraceStatus}>{t.status}</span>
+                          <span className={styles.heroTraceLatency}>{t.latency}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
           </motion.div>
         </motion.div>
       </section>
@@ -1006,19 +1197,21 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ── LIVE ENDPOINTS (was currencies) ── */}
+      {/* ── LIVE ENDPOINTS ── */}
       <section className={styles.currenciesSection}>
+        <div className={styles.liveEndpointsGlow} aria-hidden="true" />
         <div className={styles.currenciesInner}>
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: false, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.15 }}
             variants={slideFromLeft}
             className={styles.currenciesContent}
           >
             <div className={styles.sectionLabel}>LIVE ENDPOINTS</div>
             <h2 className={styles.sectionTitle}>
-              Every request,<br />every endpoint,<br />in real time.
+              Every request,<br />every endpoint,<br />
+              <span className={styles.liveTitleMuted}>in real time.</span>
             </h2>
             <p className={styles.sectionSub}>
               ObserveX streams live request telemetry from every service so you can
@@ -1026,15 +1219,15 @@ export function LandingPage() {
               happen.
             </p>
 
-            <div className={styles.benefitsList}>
+            <div className={styles.liveCapabilities}>
               {[
                 "Inspect endpoint latency and status codes live",
                 "Filter traffic by service, method, or environment",
                 "Trace failing requests back to the source instantly",
               ].map((b) => (
-                <div key={b} className={styles.benefitItem}>
-                  <span className={styles.check}>✓</span>
-                  {b}
+                <div key={b} className={styles.liveCapabilityItem}>
+                  <span className={styles.liveCapabilityDot} aria-hidden="true" />
+                  <span>{b}</span>
                 </div>
               ))}
             </div>
@@ -1051,34 +1244,98 @@ export function LandingPage() {
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: false, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.15 }}
             variants={slideFromRight}
-            whileHover={{ scale: 1.01 }}
-            className={styles.currencyPanel}
+            className={styles.liveInspector}
           >
-            <div className={styles.currencyPanelHeader}>
-              <span>Live Endpoints · Streaming</span>
-              <span className={styles.livePulse}>● LIVE</span>
-            </div>
-            {endpoints.map((e) => (
-              <div key={e.path} className={styles.currencyRow}>
-                <div
-                  className={`${styles.methodBadge} ${styles[`method${e.method}`]}`}
-                >
-                  {e.method}
-                </div>
-                <div className={styles.currencyInfo}>
-                  <div className={styles.currencyCode}>{e.path}</div>
-                  <div className={styles.currencyName}>
-                    Status {e.status} · healthy
-                  </div>
-                </div>
-                <div>
-                  <div className={styles.currencyAmount}>{e.latency}</div>
-                  <div className={styles.currencyRate}>p95 latency</div>
-                </div>
+            <span className={styles.bpTickTopLeft} aria-hidden="true" />
+            <span className={styles.bpTickTopRight} aria-hidden="true" />
+            <span className={styles.bpTickBottomLeft} aria-hidden="true" />
+            <span className={styles.bpTickBottomRight} aria-hidden="true" />
+
+            <div className={styles.liveInspectorHeader}>
+              <div className={styles.liveInspectorTitleGroup}>
+                <span className={styles.liveStatusIndicator} aria-hidden="true" />
+                <span className={styles.liveInspectorTitle}>Telemetry Stream</span>
               </div>
-            ))}
+
+              <div className={styles.liveFilterTabs} role="tablist" aria-label="Filter endpoints by HTTP method">
+                {["ALL", "GET", "POST"].map((method) => (
+                  <button
+                    key={method}
+                    type="button"
+                    role="tab"
+                    aria-selected={endpointFilter === method}
+                    onClick={() => {
+                      setEndpointFilter(method);
+                      const firstMatch = endpoints.find(
+                        (ep) => method === "ALL" || ep.method === method
+                      );
+                      if (firstMatch) setSelectedEndpointPath(firstMatch.path);
+                    }}
+                    className={`${styles.liveFilterTab} ${
+                      endpointFilter === method ? styles.liveFilterTabActive : ""
+                    }`}
+                  >
+                    {method === "ALL" ? "All" : method}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className={styles.liveRowsWrap}>
+              {endpoints
+                .filter((ep) => endpointFilter === "ALL" || ep.method === endpointFilter)
+                .map((ep) => {
+                  const isActive = selectedEndpointPath === ep.path;
+                  return (
+                    <button
+                      key={ep.path}
+                      type="button"
+                      onClick={() => setSelectedEndpointPath(ep.path)}
+                      className={`${styles.liveRow} ${isActive ? styles.liveRowActive : ""}`}
+                    >
+                      <span
+                        className={`${styles.liveMethodTag} ${
+                          ep.method === "GET" ? styles.liveMethodGet : styles.liveMethodPost
+                        }`}
+                      >
+                        {ep.method}
+                      </span>
+
+                      <div className={styles.liveEndpointMeta}>
+                        <span className={styles.liveEndpointPath}>{ep.path}</span>
+                        <span className={styles.liveEndpointSub}>
+                          {ep.service} · {ep.status} OK
+                        </span>
+                      </div>
+
+                      <div className={styles.liveLatencyCol}>
+                        <span className={styles.liveLatencyValue}>{ep.latency}</span>
+                        <div className={styles.liveLatencyTrack} aria-hidden="true">
+                          <span
+                            className={styles.liveLatencyFill}
+                            style={{ width: `${ep.latencyPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+            </div>
+
+            {(() => {
+              const activeEp =
+                endpoints.find((ep) => ep.path === selectedEndpointPath) || endpoints[0];
+              return (
+                <div className={styles.liveInspectorFooter}>
+                  <span className={styles.liveTraceId}>{activeEp.traceId}</span>
+                  <span className={styles.liveTraceMeta}>
+                    {activeEp.method} {activeEp.path} · p95 {activeEp.latency}
+                  </span>
+                </div>
+              );
+            })()}
           </motion.div>
         </div>
       </section>
@@ -1107,75 +1364,145 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ── ARCHITECTURE / BUILT FOR SCALE (was phone mockup) ── */}
-      <section className={styles.phoneMockupSection}>
-        <div className={styles.phoneMockupInner}>
+      {/* ── ARCHITECTURE / BUILT FOR SCALE ── */}
+      <section className={styles.scaleSection}>
+        <div className={styles.scaleAmbientGlow} aria-hidden="true" />
+        {/* Subtle flowing contour wave lines behind cards */}
+        <svg
+          className={styles.scaleWaves}
+          viewBox="0 0 1440 420"
+          fill="none"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M-60 280 C 220 140, 420 380, 720 240 C 1020 100, 1220 330, 1500 180" stroke="rgba(168,85,247,0.12)" strokeWidth="1" />
+          <path d="M-60 300 C 220 160, 420 400, 720 260 C 1020 120, 1220 350, 1500 200" stroke="rgba(168,85,247,0.09)" strokeWidth="1" />
+          <path d="M-60 320 C 220 180, 420 420, 720 280 C 1020 140, 1220 370, 1500 220" stroke="rgba(168,85,247,0.07)" strokeWidth="1" />
+          <path d="M-60 260 C 240 120, 440 360, 740 220 C 1040 80, 1240 310, 1500 160" stroke="rgba(99,102,241,0.08)" strokeWidth="1" />
+          <path d="M-60 240 C 240 100, 440 340, 740 200 C 1040 60, 1240 290, 1500 140" stroke="rgba(99,102,241,0.05)" strokeWidth="1" />
+        </svg>
+
+        <div className={styles.scaleInner}>
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: false, amount: 0.2 }}
-            variants={slideFromLeft}
-            className={styles.architectureVisual}
+            variants={fadeInUp}
+            className={styles.scaleHeader}
           >
-            <div className={styles.architectureHeader}>
-              <div className={styles.archDot} />
-              <span>Data Pipeline</span>
-            </div>
-            <div className={styles.architectureFlow}>
-              {architecture.map((node, i) => (
-                <div key={node} className={styles.archNodeWrap}>
-                  <div
-                    className={`${styles.archNode} ${
-                      i === architecture.length - 1 ? styles.archNodeFinal : ""
-                    }`}
-                  >
-                    <div className={styles.archNodeIcon}>
-                      {i === 0 ? "🖥" : i === 1 ? "⇄" : i === 2 ? "⚙" : "📊"}
-                    </div>
-                    <div className={styles.archNodeLabel}>{node}</div>
-                  </div>
-                  {i < architecture.length - 1 && (
-                    <div className={styles.archArrow}>↓</div>
-                  )}
-                </div>
-              ))}
-            </div>
+            <div className={styles.sectionLabel}>ARCHITECTURE</div>
+            <h2 className={styles.scaleTitle}>
+              Built For Scale.
+              <br />
+              <span className={styles.scaleTitleMuted}>Engineered For Reliability.</span>
+            </h2>
+            <p className={styles.scaleSub}>
+              ObserveX processes millions of API events and transforms them into
+              actionable insights in real time. From ingestion to dashboard, every
+              layer is built to scale with your traffic.
+            </p>
           </motion.div>
 
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: false, amount: 0.2 }}
-            variants={slideFromRight}
-            className={styles.phoneMockupContent}
+            variants={fadeInUp}
+            className={styles.scaleBlueprintGrid}
           >
-            <div className={styles.sectionLabel}>ARCHITECTURE</div>
-            <h2 className={styles.sectionTitle}>
-              Built For Scale.<br />Engineered For Reliability.
-            </h2>
-            <p className={styles.sectionSub}>
-              ObserveX processes millions of API events and transforms them into
-              actionable insights in real time. From ingestion to dashboard, every
-              layer is built to scale with your traffic.
-            </p>
-
-            <div className={styles.benefitsList} style={{ marginTop: "1.5rem" }}>
-              {[
-                "High-throughput ingestion handles millions of events",
-                "Analytics engine aggregates metrics in milliseconds",
-                "Real-time dashboards update without page refresh",
-              ].map((b) => (
-                <div key={b} className={styles.benefitItem}>
-                  <span className={styles.check}>✓</span>
-                  {b}
+            {scaleHighlights.map((item) => (
+              <div key={item.id} className={styles.scaleBlueprintCard}>
+                {/* Extended drafting hairlines */}
+                <span className={styles.bpTickTopLeft} aria-hidden="true" />
+                <span className={styles.bpTickTopRight} aria-hidden="true" />
+                <span className={styles.bpTickBottomLeft} aria-hidden="true" />
+                <span className={styles.bpTickBottomRight} aria-hidden="true" />
+                <div className={styles.scaleCardBackdrop} aria-hidden="true">
+                  {renderCardBackdropSvg(item.id)}
                 </div>
-              ))}
-            </div>
 
+                <div className={styles.scaleCardIconWrap} aria-hidden="true">
+                  {item.id === "ingestion" && (
+                    <svg viewBox="0 0 40 40" fill="none" className={styles.scale3dIcon}>
+                      <defs>
+                        <linearGradient id="ingGradA" x1="8" y1="4" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+                          <stop stopColor="#a855f7" />
+                          <stop offset="0.55" stopColor="#6366f1" />
+                          <stop offset="1" stopColor="#1e1b4b" />
+                        </linearGradient>
+                        <linearGradient id="ingRim" x1="10" y1="4" x2="28" y2="34" gradientUnits="userSpaceOnUse">
+                          <stop stopColor="#e9d5ff" stopOpacity="0.9" />
+                          <stop offset="1" stopColor="#6366f1" stopOpacity="0.25" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M22.5 5L10 21.5H19.5L17 35L30 18H20.5L22.5 5Z"
+                        fill="url(#ingGradA)"
+                        stroke="url(#ingRim)"
+                        strokeWidth="1.25"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                  {item.id === "aggregation" && (
+                    <svg viewBox="0 0 40 40" fill="none" className={styles.scale3dIcon}>
+                      <defs>
+                        <linearGradient id="aggGrad" x1="6" y1="8" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                          <stop stopColor="#c084fc" />
+                          <stop offset="0.5" stopColor="#6366f1" />
+                          <stop offset="1" stopColor="#1e1b4b" />
+                        </linearGradient>
+                      </defs>
+                      <rect x="6" y="21" width="6" height="12" rx="1.5" fill="url(#aggGrad)" stroke="rgba(233,213,255,0.65)" strokeWidth="1" />
+                      <rect x="14" y="14" width="6" height="19" rx="1.5" fill="url(#aggGrad)" stroke="rgba(233,213,255,0.75)" strokeWidth="1" />
+                      <rect x="22" y="8" width="6" height="25" rx="1.5" fill="url(#aggGrad)" stroke="rgba(233,213,255,0.85)" strokeWidth="1" />
+                      <rect x="30" y="17" width="5" height="16" rx="1.5" fill="url(#aggGrad)" stroke="rgba(233,213,255,0.55)" strokeWidth="1" />
+                    </svg>
+                  )}
+                  {item.id === "realtime" && (
+                    <svg viewBox="0 0 40 40" fill="none" className={styles.scale3dIcon}>
+                      <defs>
+                        <linearGradient id="rtGrad" x1="6" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                          <stop stopColor="#a855f7" />
+                          <stop offset="0.55" stopColor="#4f46e5" />
+                          <stop offset="1" stopColor="#0f172a" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M19 9C11.82 9 6 14.82 6 22C6 29.18 11.82 35 19 35C26.18 35 32 29.18 32 22H19V9Z"
+                        fill="url(#rtGrad)"
+                        stroke="rgba(233,213,255,0.7)"
+                        strokeWidth="1.15"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M22.5 5.5V18.5H35.5C35.2 11.45 29.55 5.8 22.5 5.5Z"
+                        fill="url(#rtGrad)"
+                        stroke="rgba(233,213,255,0.85)"
+                        strokeWidth="1.15"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </div>
+
+                <h3 className={styles.scaleCardHeading}>{item.title}</h3>
+                <p className={styles.scaleCardDesc}>{item.text}</p>
+              </div>
+            ))}
+          </motion.div>
+
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false, amount: 0.2 }}
+            variants={fadeInUp}
+            className={styles.scaleFooterCta}
+          >
             <Button
               size="lg"
               onClick={goOnboard}
-              className="mt-6 h-11 px-6 text-[0.875rem]"
+              className="h-11 px-6 text-[0.875rem]"
             >
               Get Started <ArrowRight size={16} />
             </Button>
@@ -1345,37 +1672,113 @@ export function LandingPage() {
             whileInView="visible"
             viewport={{ once: false, amount: 0.2 }}
             variants={fadeInUp}
-            className={styles.architecturePillars}
+            className={styles.scaleBlueprintGrid}
+            style={{ marginTop: "2.75rem" }}
           >
-            <div className={styles.pillarCard}>
-              <div className={styles.pillarIcon}>
-                <Zap size={20} />
-              </div>
-              <div className={styles.pillarContent}>
-                <h3>Asynchronous Ingestion</h3>
-                <p>Telemetry collection is offloaded via RabbitMQ message queues. Zero CPU blocking or thread stalls.</p>
-              </div>
-            </div>
+            {[
+              {
+                id: "queue",
+                title: "Asynchronous Ingestion",
+                desc: "Telemetry collection is offloaded via RabbitMQ message queues. Zero CPU blocking or thread stalls.",
+              },
+              {
+                id: "security",
+                title: "Zero PII Ingestion",
+                desc: "Strict client-side header scrubbing. Authentication tokens and request bodies stay in your VPC.",
+              },
+              {
+                id: "universal",
+                title: "Universal Ingestion API",
+                desc: "Any language, Lambda, CLI tool, or edge worker can stream telemetry via raw RFC 7231 HTTP POST.",
+              },
+            ].map((pillar) => (
+              <div key={pillar.id} className={styles.scaleBlueprintCard}>
+                <span className={styles.bpTickTopLeft} aria-hidden="true" />
+                <span className={styles.bpTickTopRight} aria-hidden="true" />
+                <span className={styles.bpTickBottomLeft} aria-hidden="true" />
+                <span className={styles.bpTickBottomRight} aria-hidden="true" />
+                <div className={styles.scaleCardBackdrop} aria-hidden="true">
+                  {renderCardBackdropSvg(pillar.id)}
+                </div>
 
-            <div className={styles.pillarCard}>
-              <div className={styles.pillarIcon}>
-                <ShieldCheck size={20} />
-              </div>
-              <div className={styles.pillarContent}>
-                <h3>Zero PII Ingestion</h3>
-                <p>Strict client-side header scrubbing. Authentication tokens and request bodies stay in your VPC.</p>
-              </div>
-            </div>
+                <div className={styles.scaleCardIconWrap} aria-hidden="true">
+                  {pillar.id === "queue" && (
+                    <svg viewBox="0 0 40 40" fill="none" className={styles.scale3dIcon}>
+                      <defs>
+                        <linearGradient id="asyncGrad" x1="8" y1="4" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+                          <stop stopColor="#a855f7" />
+                          <stop offset="0.55" stopColor="#6366f1" />
+                          <stop offset="1" stopColor="#1e1b4b" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M22.5 5L10 21.5H19.5L17 35L30 18H20.5L22.5 5Z"
+                        fill="url(#asyncGrad)"
+                        stroke="rgba(233,213,255,0.8)"
+                        strokeWidth="1.2"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                  {pillar.id === "security" && (
+                    <svg viewBox="0 0 40 40" fill="none" className={styles.scale3dIcon}>
+                      <defs>
+                        <linearGradient id="piiGrad" x1="8" y1="5" x2="32" y2="35" gradientUnits="userSpaceOnUse">
+                          <stop stopColor="#a855f7" />
+                          <stop offset="0.55" stopColor="#4f46e5" />
+                          <stop offset="1" stopColor="#0f172a" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M20 5L32 10V19.5C32 27.1 26.85 33.4 20 35.5C13.15 33.4 8 27.1 8 19.5V10L20 5Z"
+                        fill="url(#piiGrad)"
+                        stroke="rgba(233,213,255,0.8)"
+                        strokeWidth="1.2"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M15.5 20.5L18.5 23.5L25 16.5"
+                        stroke="#f3e8ff"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                  {pillar.id === "universal" && (
+                    <svg viewBox="0 0 40 40" fill="none" className={styles.scale3dIcon}>
+                      <defs>
+                        <linearGradient id="uniGrad" x1="6" y1="8" x2="34" y2="32" gradientUnits="userSpaceOnUse">
+                          <stop stopColor="#c084fc" />
+                          <stop offset="0.55" stopColor="#6366f1" />
+                          <stop offset="1" stopColor="#1e1b4b" />
+                        </linearGradient>
+                      </defs>
+                      <rect
+                        x="6"
+                        y="8"
+                        width="28"
+                        height="24"
+                        rx="4"
+                        fill="url(#uniGrad)"
+                        stroke="rgba(233,213,255,0.8)"
+                        strokeWidth="1.2"
+                      />
+                      <path
+                        d="M15 16L11 20L15 24M25 16L29 20L25 24M21.5 14.5L18.5 25.5"
+                        stroke="#f3e8ff"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </div>
 
-            <div className={styles.pillarCard}>
-              <div className={styles.pillarIcon}>
-                <Code2 size={20} />
+                <h3 className={styles.scaleCardHeading}>{pillar.title}</h3>
+                <p className={styles.scaleCardDesc}>{pillar.desc}</p>
               </div>
-              <div className={styles.pillarContent}>
-                <h3>Universal Ingestion API</h3>
-                <p>Any language, Lambda, CLI tool, or edge worker can stream telemetry via raw RFC 7231 HTTP POST.</p>
-              </div>
-            </div>
+            ))}
           </motion.div>
         </div>
       </section>
@@ -1508,27 +1911,28 @@ export function LandingPage() {
             </CodeBlock>
           </motion.div>
 
-          {/* Responsive 3-Column Card Grid (arranged like the Features screenshot!) */}
+          {/* Blueprint 3-Column Architecture Cards */}
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: false, amount: 0.15 }}
             variants={staggerContainer}
-            className={styles.smartGrid}
+            className={styles.scaleBlueprintGrid}
+            style={{ maxWidth: "1060px", margin: "2.25rem auto 0" }}
           >
             {[
               {
-                icon: <Zap size={20} />,
+                id: "queue",
                 title: "Asynchronous Queue Pipeline",
                 desc: "Ingested hits are offloaded directly to RabbitMQ message queues with publisher confirms, eliminating database write latency on your server.",
               },
               {
-                icon: <Layers size={20} />,
+                id: "storage",
                 title: "Dual Store Persistence",
                 desc: "Raw transaction records are stored in MongoDB while PostgreSQL maintains hourly time-bucketed aggregates for millisecond dashboard reads.",
               },
               {
-                icon: <ShieldCheck size={20} />,
+                id: "security",
                 title: "Scoped API Key Security",
                 desc: "Generate granular keys with allowed service names, IP/origin restrictions, and isolated development, staging, or production environments.",
               },
@@ -1536,12 +1940,96 @@ export function LandingPage() {
               <motion.div
                 key={sf.title}
                 variants={cardScale}
-                whileHover={{ y: -6, scale: 1.02 }}
-                className={styles.smartGridCard}
+                className={styles.scaleBlueprintCard}
               >
-                <div className={styles.smartCardIconWrap}>{sf.icon}</div>
-                <h3>{sf.title}</h3>
-                <p>{sf.desc}</p>
+                <span className={styles.bpTickTopLeft} aria-hidden="true" />
+                <span className={styles.bpTickTopRight} aria-hidden="true" />
+                <span className={styles.bpTickBottomLeft} aria-hidden="true" />
+                <span className={styles.bpTickBottomRight} aria-hidden="true" />
+                <div className={styles.scaleCardBackdrop} aria-hidden="true">
+                  {renderCardBackdropSvg(sf.id)}
+                </div>
+
+                <div className={styles.scaleCardIconWrap} aria-hidden="true">
+                  {sf.id === "queue" && (
+                    <svg viewBox="0 0 40 40" fill="none" className={styles.scale3dIcon}>
+                      <defs>
+                        <linearGradient id="queueGrad" x1="8" y1="4" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+                          <stop stopColor="#a855f7" />
+                          <stop offset="0.55" stopColor="#6366f1" />
+                          <stop offset="1" stopColor="#1e1b4b" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M22.5 5L10 21.5H19.5L17 35L30 18H20.5L22.5 5Z"
+                        fill="url(#queueGrad)"
+                        stroke="rgba(233,213,255,0.8)"
+                        strokeWidth="1.2"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                  {sf.id === "storage" && (
+                    <svg viewBox="0 0 40 40" fill="none" className={styles.scale3dIcon}>
+                      <defs>
+                        <linearGradient id="storeGrad" x1="6" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                          <stop stopColor="#c084fc" />
+                          <stop offset="0.55" stopColor="#6366f1" />
+                          <stop offset="1" stopColor="#1e1b4b" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M20 6L34 13L20 20L6 13L20 6Z"
+                        fill="url(#storeGrad)"
+                        stroke="rgba(233,213,255,0.85)"
+                        strokeWidth="1.15"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M6 20L20 27L34 20"
+                        stroke="rgba(233,213,255,0.7)"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M6 27L20 34L34 27"
+                        stroke="rgba(168,85,247,0.65)"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                  {sf.id === "security" && (
+                    <svg viewBox="0 0 40 40" fill="none" className={styles.scale3dIcon}>
+                      <defs>
+                        <linearGradient id="secGrad" x1="8" y1="5" x2="32" y2="35" gradientUnits="userSpaceOnUse">
+                          <stop stopColor="#a855f7" />
+                          <stop offset="0.55" stopColor="#4f46e5" />
+                          <stop offset="1" stopColor="#0f172a" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M20 5L32 10V19.5C32 27.1 26.85 33.4 20 35.5C13.15 33.4 8 27.1 8 19.5V10L20 5Z"
+                        fill="url(#secGrad)"
+                        stroke="rgba(233,213,255,0.8)"
+                        strokeWidth="1.2"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M15.5 20.5L18.5 23.5L25 16.5"
+                        stroke="#f3e8ff"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </div>
+
+                <h3 className={styles.scaleCardHeading}>{sf.title}</h3>
+                <p className={styles.scaleCardDesc}>{sf.desc}</p>
               </motion.div>
             ))}
           </motion.div>
@@ -1718,7 +2206,7 @@ export function LandingPage() {
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: false, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.1 }}
           variants={fadeInUp}
           className={styles.ctaInner}
         >

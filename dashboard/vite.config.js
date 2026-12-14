@@ -172,6 +172,13 @@ export default defineConfig({
                 target: process.env.VITE_API_PROXY_TARGET || process.env.VITE_API_URL || 'https://observex-1.onrender.com',
                 changeOrigin: true,
                 secure: false,
+                configure: (proxy) => {
+                    proxy.on('proxyReq', (proxyReq) => {
+                        // Strip browser Origin so remote production backends accept
+                        // requests proxied through the local Vite dev server.
+                        proxyReq.removeHeader('origin');
+                    });
+                },
             },
         },
     },

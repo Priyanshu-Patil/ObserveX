@@ -14,6 +14,7 @@ import { PageStatus } from '../components/ui/PageStatus';
 import { buildActivityLogsMarkdown, downloadFile } from '../lib/exportReport';
 import { useDebounce } from '../hooks/useDebounce';
 import { useToast } from '../contexts/ToastContext';
+import { AnimatedCounter } from '@/components/arc/animated-counter/animated-counter';
 import styles from '../styles/modules/pages/ActivityLogs.module.scss';
 import MetaTags from '../components/MetaTags';
 
@@ -49,8 +50,8 @@ export function ActivityLogsPage() {
         return {
             totalEvents: recentActivity.length + 1,
             apiHits: totalHitsSum || 0,
-            avgLatency: `${avgLatency}ms`,
-            successRate: `${successRate}%`
+            avgLatency,
+            successRate
         };
     }, [recentActivity]);
 
@@ -166,7 +167,9 @@ export function ActivityLogsPage() {
                             <Cpu size={18} />
                         </div>
                     </div>
-                    <div className={styles.statValue}>{stats.totalEvents}</div>
+                    <div className={styles.statValue}>
+                        <AnimatedCounter value={stats.totalEvents} animateOnView />
+                    </div>
                     <div className={styles.statSubtitle}>
                         <span style={{ color: 'hsl(var(--primary))', fontWeight: 600 }}>Active stream</span> log endpoints
                     </div>
@@ -179,7 +182,9 @@ export function ActivityLogsPage() {
                             <Activity size={18} />
                         </div>
                     </div>
-                    <div className={styles.statValue}>{stats.apiHits.toLocaleString()}</div>
+                    <div className={styles.statValue}>
+                        <AnimatedCounter value={stats.apiHits} animateOnView />
+                    </div>
                     <div className={styles.statSubtitle}>
                         <span style={{ color: 'var(--status-success-fg)', fontWeight: 600 }}>+12.4%</span> since last hour
                     </div>
@@ -192,7 +197,9 @@ export function ActivityLogsPage() {
                             <Clock size={18} />
                         </div>
                     </div>
-                    <div className={styles.statValue}>{stats.avgLatency}</div>
+                    <div className={styles.statValue}>
+                        <AnimatedCounter value={stats.avgLatency} suffix="ms" animateOnView />
+                    </div>
                     <div className={styles.statSubtitle}>
                         <span style={{ color: 'hsl(var(--primary))', fontWeight: 600 }}>Server processing</span> speed
                     </div>
@@ -205,7 +212,14 @@ export function ActivityLogsPage() {
                             <CheckCircle2 size={18} />
                         </div>
                     </div>
-                    <div className={styles.statValue}>{stats.successRate}</div>
+                    <div className={styles.statValue}>
+                        <AnimatedCounter
+                            value={stats.successRate}
+                            decimals={Number.isInteger(stats.successRate) ? 0 : 1}
+                            suffix="%"
+                            animateOnView
+                        />
+                    </div>
                     <div className={styles.statSubtitle}>
                         <span style={{ color: 'var(--status-success-fg)', fontWeight: 600 }}>Healthy</span> endpoints responding
                     </div>

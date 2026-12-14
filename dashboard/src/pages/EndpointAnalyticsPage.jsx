@@ -23,6 +23,7 @@ import { DataTable } from "../components/ui/DataTable";
 import { Drawer } from "../components/ui/Drawer";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { PageStatus } from "../components/ui/PageStatus";
+import { AnimatedCounter } from "@/components/arc/animated-counter/animated-counter";
 
 import { useDebounce } from "../hooks/useDebounce";
 import { getMethodColor } from "../lib/utils";
@@ -30,7 +31,10 @@ import { getMethodColor } from "../lib/utils";
 import styles from "../styles/modules/pages/EndpointAnalytics.module.scss";
 import MetaTags from "../components/MetaTags";
 
-function MetricCard({ icon: Icon, title, value, unit, colorClass }) {
+function MetricCard({ icon: Icon, title, value, unit, colorClass, decimals = 0, suffix = "" }) {
+  const numericValue = Number(value);
+  const isNumeric = value !== "" && value !== null && value !== undefined && !Number.isNaN(numericValue);
+
   return (
     <div className={styles.metricCard}>
       <div className={styles.metricHeader}>
@@ -41,7 +45,13 @@ function MetricCard({ icon: Icon, title, value, unit, colorClass }) {
       </div>
 
       <div className={styles.metricBody}>
-        <span className={styles.metricValue}>{value}</span>
+        <span className={styles.metricValue}>
+          {isNumeric ? (
+            <AnimatedCounter value={numericValue} decimals={decimals} suffix={suffix} animateOnView />
+          ) : (
+            value
+          )}
+        </span>
         {unit && <span className={styles.metricUnit}>{unit}</span>}
       </div>
     </div>
@@ -331,7 +341,7 @@ export function EndpointAnalyticsPage() {
         <MetricCard
           icon={Activity}
           title="Requests"
-          value={Number(totalRequests).toLocaleString()}
+          value={Number(totalRequests) || 0}
           colorClass={styles.iconCyan}
         />
 
@@ -339,6 +349,7 @@ export function EndpointAnalyticsPage() {
           icon={Clock}
           title="Avg Latency"
           value={avgLatency}
+          decimals={1}
           unit="ms"
           colorClass={styles.iconViolet}
         />
@@ -346,7 +357,9 @@ export function EndpointAnalyticsPage() {
         <MetricCard
           icon={AlertTriangle}
           title="Error Rate"
-          value={`${avgErrorRate}%`}
+          value={avgErrorRate}
+          decimals={1}
+          suffix="%"
           colorClass={Number(avgErrorRate) > 0 ? styles.iconRose : styles.iconEmerald}
         />
 
@@ -490,7 +503,7 @@ export function EndpointAnalyticsPage() {
                   </div>
                   <div className={styles.drawerMetricValueWrapper}>
                     <span className={styles.drawerMetricValue}>
-                      {Number(selected.totalHits || 0).toLocaleString()}
+                      <AnimatedCounter value={Number(selected.totalHits || 0)} />
                     </span>
                   </div>
                 </div>
@@ -503,7 +516,9 @@ export function EndpointAnalyticsPage() {
                     </div>
                   </div>
                   <div className={styles.drawerMetricValueWrapper}>
-                    <span className={styles.drawerMetricValue}>{selected.avgLatency}</span>
+                    <span className={styles.drawerMetricValue}>
+                      <AnimatedCounter value={Number(selected.avgLatency || 0)} decimals={1} />
+                    </span>
                     <span className={styles.drawerMetricUnit}>ms</span>
                   </div>
                 </div>
@@ -520,7 +535,9 @@ export function EndpointAnalyticsPage() {
                     </div>
                   </div>
                   <div className={styles.drawerMetricValueWrapper}>
-                    <span className={styles.drawerMetricValue}>{selected.errorRate}%</span>
+                    <span className={styles.drawerMetricValue}>
+                      <AnimatedCounter value={Number(selected.errorRate || 0)} decimals={1} suffix="%" />
+                    </span>
                   </div>
                 </div>
 
@@ -533,7 +550,7 @@ export function EndpointAnalyticsPage() {
                   </div>
                   <div className={styles.drawerMetricValueWrapper}>
                     <span className={styles.drawerMetricValue}>
-                      {Number(selected.errorHits || 0).toLocaleString()}
+                      <AnimatedCounter value={Number(selected.errorHits || 0)} />
                     </span>
                   </div>
                 </div>

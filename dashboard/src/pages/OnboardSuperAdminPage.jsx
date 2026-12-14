@@ -7,10 +7,10 @@ import { authApi } from "../api/api";
 import { useAuth } from "../contexts/AuthContext";
 import { AuthLayout, AuthCard } from "../components/auth/AuthLayout";
 import {
-  getPasswordStrength,
   isValidEmail,
   validatePassword,
 } from "../lib/validation";
+import { PasswordStrength } from "@/components/arc/password-strength/password-strength";
 import { useToast } from "../contexts/ToastContext";
 
 import styles from "../styles/modules/Login.module.scss";
@@ -38,11 +38,7 @@ export function OnboardSuperAdminPage() {
 
   const [errors, setErrors] = useState({});
 
-  const [showPassword, setShowPassword] = useState(false);
-
   const [showConfirm, setShowConfirm] = useState(false);
-
-  const strength = getPasswordStrength(form.password);
 
   const mutation = useMutation({
     mutationFn: () =>
@@ -240,52 +236,21 @@ export function OnboardSuperAdminPage() {
             )}
           </div>
 
-          <div className={styles.inputGroup}>
-            <label htmlFor="password" className={styles.label}>
-              Password
-            </label>
-
-            <div className={styles.inputContainer}>
-              <Lock />
-
-              <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                value={form.password}
-                onChange={update("password")}
-                placeholder="Create a strong password"
-                className={`${styles.input} ${styles.inputWithToggle}`}
-                disabled={mutation.isPending}
-                required
-              />
-
-              <button
-                type="button"
-                className={styles.eyeToggle}
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-
-            {form.password && (
-              <>
-                <div className={styles.strengthBar}>
-                  <div
-                    className={`${styles.strengthFill} ${styles[`strength${strength.score}`]}`}
-                    style={{
-                      width: `${strength.score * 25}%`,
-                    }}
-                  />
-                </div>
-
-                <p className={styles.strengthLabel}>
-                  Password strength: {strength.label}
-                </p>
-              </>
-            )}
-          </div>
+          <PasswordStrength
+            label="Password"
+            id="password"
+            value={form.password}
+            onValueChange={(value) => {
+              setForm((prev) => ({ ...prev, password: value }));
+              if (errors.password) {
+                setErrors((prev) => ({ ...prev, password: "" }));
+              }
+            }}
+            error={errors.password}
+            placeholder="Create a strong password"
+            disabled={mutation.isPending}
+            required
+          />
 
           <div className={styles.inputGroup}>
             <label htmlFor="confirmPassword" className={styles.label}>

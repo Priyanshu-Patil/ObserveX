@@ -436,7 +436,7 @@ export const AiSearchHero = React.forwardRef<HTMLElement, AiSearchHeroProps>(
           <div className="mx-auto flex w-full max-w-[820px] flex-col items-center">
             <h2
               id={`${uid}-heading`}
-              className="font-medium tracking-[-0.032em] leading-[1.2] text-[clamp(1.55rem,6.2vw,3.35rem)]"
+              className="font-medium tracking-[-0.032em] leading-[1.2] text-[clamp(1.32rem,5.2vw,3.35rem)]"
             >
               {/* Line 1 */}
               <LayoutGroup id={`${uid}-line1`}>
@@ -455,18 +455,20 @@ export const AiSearchHero = React.forwardRef<HTMLElement, AiSearchHeroProps>(
                     {isMcp ? "Query APIs in" : "Get found on"}
                   </FlipWord>
                   {!showLine1Badge && <span>&nbsp;</span>}
-                  {showLine1Badge && (
-                    <PlatformBadge
-                      label={isMcp ? "Antigravity" : "Google"}
-                      skipMotion={skipMotion}
-                      className={lightBadgeClasses}
-                    >
-                      {isMcp ? <AntigravityIcon /> : <GoogleIcon />}
-                    </PlatformBadge>
-                  )}
-                  <FlipWord skipMotion={skipMotion}>
-                    {isMcp ? "Antigravity," : "Google,"}
-                  </FlipWord>
+                  <span className="inline-flex items-center whitespace-nowrap">
+                    {showLine1Badge && (
+                      <PlatformBadge
+                        label={isMcp ? "Antigravity" : "Google"}
+                        skipMotion={skipMotion}
+                        className={lightBadgeClasses}
+                      >
+                        {isMcp ? <AntigravityIcon /> : <GoogleIcon />}
+                      </PlatformBadge>
+                    )}
+                    <FlipWord skipMotion={skipMotion}>
+                      {isMcp ? "Antigravity," : "Google,"}
+                    </FlipWord>
+                  </span>
                 </motion.span>
               </LayoutGroup>
 
@@ -483,58 +485,64 @@ export const AiSearchHero = React.forwardRef<HTMLElement, AiSearchHeroProps>(
                   }}
                   className="flex flex-wrap items-center justify-center gap-x-[0.06em] gap-y-[0.1em] sm:flex-nowrap"
                 >
-                  {showLine2Badges && (
-                    <PlatformBadge
-                      label="ChatGPT"
-                      leading
-                      delay={0}
-                      skipMotion={skipMotion}
-                      className="bg-[#141416] ring-1 ring-black/15 dark:ring-white/15"
-                    >
-                      <OpenAiIcon />
-                    </PlatformBadge>
-                  )}
-                  <FlipWord skipMotion={skipMotion}>ChatGPT,</FlipWord>
-                  {!showLine2Badges && <span>&nbsp;</span>}
-                  {showLine2Badges && (
-                    <PlatformBadge
-                      label="Claude"
-                      delay={0.04}
-                      skipMotion={skipMotion}
-                      className="bg-[#D96B43] shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-none"
-                    >
-                      <ClaudeIcon />
-                    </PlatformBadge>
-                  )}
-                  <FlipWord skipMotion={skipMotion}>Claude,</FlipWord>
-                  {!showLine2Badges && <span>&nbsp;</span>}
-                  {showLine2Badges &&
-                    (isMcp ? (
+                  <span className="inline-flex items-center whitespace-nowrap">
+                    {showLine2Badges && (
                       <PlatformBadge
-                        label="Cursor"
-                        delay={0.08}
+                        label="ChatGPT"
+                        leading
+                        delay={0}
                         skipMotion={skipMotion}
-                        className="bg-[#18181B] ring-1 ring-white/15 shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-none"
+                        className="bg-[#141416] ring-1 ring-black/15 dark:ring-white/15"
                       >
-                        <CursorIcon />
+                        <OpenAiIcon />
                       </PlatformBadge>
-                    ) : (
+                    )}
+                    <FlipWord skipMotion={skipMotion}>ChatGPT,</FlipWord>
+                  </span>
+                  {!showLine2Badges && <span>&nbsp;</span>}
+                  <span className="inline-flex items-center whitespace-nowrap">
+                    {showLine2Badges && (
                       <PlatformBadge
-                        label="Codex"
-                        delay={0.08}
+                        label="Claude"
+                        delay={0.04}
                         skipMotion={skipMotion}
-                        className="shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-none"
-                        style={{
-                          background:
-                            "linear-gradient(135deg, #7B96FF 0%, #5263FF 100%)",
-                        }}
+                        className="bg-[#D96B43] shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-none"
                       >
-                        <CodexIcon maskId={`${uid}-codex-mask`} />
+                        <ClaudeIcon />
                       </PlatformBadge>
-                    ))}
-                  <FlipWord skipMotion={skipMotion}>
-                    {isMcp ? "Cursor" : "Codex"}
-                  </FlipWord>
+                    )}
+                    <FlipWord skipMotion={skipMotion}>Claude,</FlipWord>
+                  </span>
+                  {!showLine2Badges && <span>&nbsp;</span>}
+                  <span className="inline-flex items-center whitespace-nowrap">
+                    {showLine2Badges &&
+                      (isMcp ? (
+                        <PlatformBadge
+                          label="Cursor"
+                          delay={0.08}
+                          skipMotion={skipMotion}
+                          className="bg-[#18181B] ring-1 ring-white/15 shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-none"
+                        >
+                          <CursorIcon />
+                        </PlatformBadge>
+                      ) : (
+                        <PlatformBadge
+                          label="Codex"
+                          delay={0.08}
+                          skipMotion={skipMotion}
+                          className="shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-none"
+                          style={{
+                            background:
+                              "linear-gradient(135deg, #7B96FF 0%, #5263FF 100%)",
+                          }}
+                        >
+                          <CodexIcon maskId={`${uid}-codex-mask`} />
+                        </PlatformBadge>
+                      ))}
+                    <FlipWord skipMotion={skipMotion}>
+                      {isMcp ? "Cursor" : "Codex"}
+                    </FlipWord>
+                  </span>
                 </motion.span>
               </LayoutGroup>
 
@@ -553,26 +561,28 @@ export const AiSearchHero = React.forwardRef<HTMLElement, AiSearchHeroProps>(
                 >
                   <FlipWord skipMotion={skipMotion}>and</FlipWord>
                   {!showLine3Badge && <span>&nbsp;</span>}
-                  {showLine3Badge && (
-                    <PlatformBadge
-                      label={
-                        isMcp
-                          ? "Model Context Protocol"
-                          : "Perplexity and AI answers"
-                      }
-                      skipMotion={skipMotion}
-                      className={
-                        isMcp
-                          ? "bg-[#2563EB] shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-none"
-                          : "bg-[#1D7D84] shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-none"
-                      }
-                    >
-                      {isMcp ? <McpIcon /> : <PerplexityIcon />}
-                    </PlatformBadge>
-                  )}
-                  <FlipWord skipMotion={skipMotion}>
-                    {isMcp ? "every AI client" : "every AI answer"}
-                  </FlipWord>
+                  <span className="inline-flex items-center whitespace-nowrap">
+                    {showLine3Badge && (
+                      <PlatformBadge
+                        label={
+                          isMcp
+                            ? "Model Context Protocol"
+                            : "Perplexity and AI answers"
+                        }
+                        skipMotion={skipMotion}
+                        className={
+                          isMcp
+                            ? "bg-[#2563EB] shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-none"
+                            : "bg-[#1D7D84] shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-none"
+                        }
+                      >
+                        {isMcp ? <McpIcon /> : <PerplexityIcon />}
+                      </PlatformBadge>
+                    )}
+                    <FlipWord skipMotion={skipMotion}>
+                      {isMcp ? "every AI client" : "every AI answer"}
+                    </FlipWord>
+                  </span>
                 </motion.span>
               </LayoutGroup>
             </h2>

@@ -8,6 +8,7 @@ import { FormField } from "../components/ui/FormField";
 import { Button } from "../components/ui/Button";
 import { Card, CardContent } from "../components/ui/Card";
 import { isValidEmail, validatePassword } from "../lib/validation";
+import { PasswordStrength } from "@/components/arc/password-strength/password-strength";
 import { useToast } from "../contexts/ToastContext";
 import styles from "../styles/modules/pages/PageComponents.module.scss";
 import MetaTags from "../components/MetaTags";
@@ -186,13 +187,18 @@ export function CreateClientUserPage() {
                 <option value="client_viewer">Client Viewer</option>
               </select>
             </FormField>
-            <FormField
+            <PasswordStrength
               label="Password"
-              name="password"
-              type="password"
+              id="password"
               value={form.password}
-              onChange={update("password")}
+              onValueChange={(val) => {
+                setForm((prev) => ({ ...prev, password: val }));
+                if (errors.password) {
+                  setErrors((prev) => ({ ...prev, password: "" }));
+                }
+              }}
               error={errors.password}
+              placeholder="Create a strong password"
               required
             />
             <div>

@@ -5,7 +5,8 @@ import { Button } from './Button';
 import { FormField } from './FormField';
 import { clientApi } from '../../api/api';
 import { useToast } from '../../contexts/ToastContext';
-import { getApiErrorMessage, getPasswordStrength, validatePassword } from '../../lib/validation';
+import { getApiErrorMessage, validatePassword } from '../../lib/validation';
+import { PasswordStrength } from '@/components/arc/password-strength/password-strength';
 
 export function ResetUserPasswordModal({ open, onClose, clientId, user }) {
     const toast = useToast();
@@ -46,7 +47,6 @@ export function ResetUserPasswordModal({ open, onClose, clientId, user }) {
 
     if (!open || !user || !clientId) return null;
 
-    const strength = getPasswordStrength(newPassword);
     const roleLabel = String(user.role || '').replace(/_/g, ' ');
 
     const handleSubmit = async (e) => {
@@ -225,14 +225,14 @@ export function ResetUserPasswordModal({ open, onClose, clientId, user }) {
                                     </div>
                                 ) : (
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                                        <FormField
+                                        <PasswordStrength
                                             label="New Password"
-                                            name="reset-direct-password"
-                                            type={showPassword ? 'text' : 'password'}
-                                            placeholder="Min. 8 chars, upper, lower, number, symbol"
-                                            hint={newPassword ? `Strength: ${strength.label}` : 'Must include uppercase, lowercase, number, and symbol'}
+                                            id="reset-direct-password"
                                             value={newPassword}
-                                            onChange={(e) => { setNewPassword(e.target.value); setError(''); }}
+                                            onValueChange={(val) => { setNewPassword(val); setError(''); }}
+                                            placeholder="Min. 8 chars, upper, lower, number, symbol"
+                                            revealed={showPassword}
+                                            onRevealedChange={setShowPassword}
                                             disabled={submitting}
                                             required
                                         />

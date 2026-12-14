@@ -13,6 +13,7 @@ import { ApiHitsChart } from '../components/charts';
 import styles from '../styles/modules/pages/PageComponents.module.scss';
 import dashStyles from '../styles/modules/pages/ClientDashboard.module.scss';
 import MetaTags from '../components/MetaTags';
+import { SuperAdminOnboardingChecklist } from '../components/onboarding/SuperAdminOnboardingChecklist';
 
 
 export function ClientDashboardPage() {
@@ -52,6 +53,7 @@ export function ClientDashboardPage() {
                 title={`Welcome back${user?.username ? `, ${user.username}` : ''}`}
                 description="Monitor your API traffic, performance, and health in real time"
             />
+            {isSuperAdmin && <SuperAdminOnboardingChecklist stats={stats} />}
             <StatsGrid stats={stats} recentActivity={recentActivity} />
 
             <div className={styles.gridTwoCols}>

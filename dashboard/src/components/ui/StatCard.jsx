@@ -1,4 +1,5 @@
 import { cn } from '../../lib/utils';
+import { AnimatedCounter } from '@/components/arc/animated-counter/animated-counter';
 import styles from '../../styles/modules/ui/SharedUi.module.scss';
 
 export function StatCard({ label, value, icon: Icon, change, className }) {
@@ -12,7 +13,13 @@ export function StatCard({ label, value, icon: Icon, change, className }) {
                     </div>
                 )}
             </div>
-            <p className={styles.statValue}>{value}</p>
+            <p className={styles.statValue}>
+                {typeof value === 'number' && !Number.isNaN(value) ? (
+                    <AnimatedCounter value={value} animateOnView />
+                ) : (
+                    value
+                )}
+            </p>
             {change && <p className={styles.statChange}>{change}</p>}
         </div>
     );

@@ -450,7 +450,7 @@ export function HalftoneWordmarkFooter({
     const offCtx = offscreen.getContext("2d", { willReadFrequently: true });
     if (!offCtx) return;
 
-    const fontFamily = "'Host Grotesk', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif";
+    const fontFamily = "'Host Grotesk', 'Geist', -apple-system, BlinkMacSystemFont, sans-serif";
     const refSize = 120;
     offCtx.font = `800 ${refSize}px ${fontFamily}`;
     const refMetrics = offCtx.measureText(wordmark);
@@ -699,7 +699,7 @@ export function HalftoneWordmarkFooter({
                 className="max-w-[300px] text-[0.8rem] leading-[1.65]"
                 style={{
                   color: palette.muted,
-                  fontFamily: "var(--font-body, 'Poppins', sans-serif)",
+                  fontFamily: "var(--font-body, 'Geist', sans-serif)",
                 }}
               >
                 {description}
@@ -754,7 +754,7 @@ export function HalftoneWordmarkFooter({
                           onClick={item.onClick}
                           className={defaultLinkClass}
                           style={{
-                            fontFamily: "var(--font-body, 'Poppins', sans-serif)",
+                            fontFamily: "var(--font-body, 'Geist', sans-serif)",
                           }}
                           {...(item.external
                             ? { target: "_blank", rel: "noopener noreferrer" }
@@ -781,7 +781,7 @@ export function HalftoneWordmarkFooter({
               className="m-0 text-[0.74rem]"
               style={{
                 color: palette.muted,
-                fontFamily: "var(--font-body, 'Poppins', sans-serif)",
+                fontFamily: "var(--font-body, 'Geist', sans-serif)",
               }}
             >
               {copyright}
@@ -817,7 +817,7 @@ export function HalftoneWordmarkFooter({
               aria-label={backToTopLabel}
               className="hf-top-btn group inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.74rem] font-medium cursor-pointer"
               style={{
-                fontFamily: "var(--font-body, 'Poppins', sans-serif)",
+                fontFamily: "var(--font-body, 'Geist', sans-serif)",
               }}
             >
               <span>{backToTopLabel}</span>

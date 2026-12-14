@@ -4,8 +4,6 @@ import {
   User,
   Mail,
   Lock,
-  Eye,
-  EyeOff,
   Loader2,
   CheckCircle,
   ShieldCheck,
@@ -14,10 +12,10 @@ import {
 
 import { authApi } from "../api/api";
 import {
-  getPasswordStrength,
   isValidEmail,
   validatePassword,
 } from "../lib/validation";
+import { PasswordStrength } from "@/components/arc/password-strength/password-strength";
 import { useToast } from "../contexts/ToastContext";
 
 import styles from "../styles/modules/Login.module.scss";
@@ -53,13 +51,9 @@ export function RegisterUserModal({ open, onClose }) {
 
   const [errors, setErrors] = useState({});
 
-  const [showPassword, setShowPassword] = useState(false);
-
   const [showConfirm, setShowConfirm] = useState(false);
 
   const [success, setSuccess] = useState(false);
-
-  const strength = getPasswordStrength(form.password);
 
   const selectedRole = ROLE_OPTIONS.find((role) => role.value === form.role);
 
@@ -284,34 +278,23 @@ export function RegisterUserModal({ open, onClose }) {
               <p className={styles.roleHint}>{selectedRole?.description}</p>
             </div>
 
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Password</label>
-
-              <div className={styles.inputContainer}>
-                <Lock />
-
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={form.password}
-                  onChange={(e) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      password: e.target.value,
-                    }))
-                  }
-                  className={styles.input}
-                />
-
-                <button
-                  type="button"
-                  className={styles.eyeToggle}
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOff /> : <Eye />}
-                </button>
-              </div>
-            </div>
+            <PasswordStrength
+              label="Password"
+              id="register-password"
+              value={form.password}
+              onValueChange={(value) => {
+                setForm((prev) => ({
+                  ...prev,
+                  password: value,
+                }));
+                if (errors.password) {
+                  setErrors((prev) => ({ ...prev, password: "" }));
+                }
+              }}
+              error={errors.password}
+              placeholder="Create a strong password"
+              required
+            />
 
             <div className={styles.inputGroup}>
               <label className={styles.label}>Confirm Password</label>
@@ -332,17 +315,6 @@ export function RegisterUserModal({ open, onClose }) {
                 />
               </div>
             </div>
-
-            {form.password && (
-              <div className={styles.strengthBar}>
-              <div
-                className={`${styles.strengthFill} ${styles[`strength${strength.score}`]}`}
-                style={{
-                  width: `${strength.score * 25}%`,
-                }}
-              />
-            </div>
-            )}
 
             <button
               type="submit"

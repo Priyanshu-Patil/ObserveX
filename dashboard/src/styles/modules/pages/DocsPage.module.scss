@@ -1,7 +1,5 @@
 /* DocsPage.module.scss — ObserveX docs, redesigned (styles only, same class names) */
 
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
-
 /* ─── Tokens ─────────────────────────────────────────────────────────────── */
 .page {
   --dx-accent: #8b5cf6;
@@ -9,8 +7,8 @@
   --dx-accent-soft: color-mix(in srgb, #8b5cf6 10%, transparent);
   --dx-accent-line: color-mix(in srgb, #8b5cf6 35%, transparent);
   --dx-line: hsl(var(--border));
-  --dx-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --dx-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --dx-sans: var(--font-body, "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+  --dx-mono: var(--font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
   --dx-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* force a plain dark theme for the whole docs page */

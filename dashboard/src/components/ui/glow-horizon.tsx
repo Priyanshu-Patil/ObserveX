@@ -184,7 +184,7 @@ export function AnimatedTitle({
           "text-[clamp(2.5rem,7.2vw,5.25rem)] font-extrabold text-center leading-[1.08] tracking-[-0.01em] px-4",
           className
         )}
-        style={{ fontFamily: "'Host Grotesk', 'Poppins', sans-serif" }}
+        style={{ fontFamily: "'Host Grotesk', 'Geist', sans-serif" }}
         initial={{ opacity: 0 }}
         animate={open ? { opacity: 1 } : { opacity: 0 }}
         transition={{ duration: 0.35, ease: "easeOut" }}
@@ -205,7 +205,7 @@ export function AnimatedTitle({
         "text-[clamp(2.5rem,7.2vw,5.25rem)] font-extrabold text-center leading-[1.08] tracking-[-0.01em] px-4",
         className
       )}
-      style={{ fontFamily: "'Host Grotesk', 'Poppins', sans-serif" }}
+      style={{ fontFamily: "'Host Grotesk', 'Geist', sans-serif" }}
     >
       <span className="block">
         {chars1.map((char, idx) => (

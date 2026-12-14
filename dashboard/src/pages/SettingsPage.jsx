@@ -12,7 +12,8 @@ import { Button } from '../components/ui/Button';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useToast } from '../contexts/ToastContext';
 import { authApi } from '../api/api';
-import { getApiErrorMessage, getPasswordStrength, validatePassword } from '../lib/validation';
+import { getApiErrorMessage, validatePassword } from '../lib/validation';
+import { PasswordStrength } from '@/components/arc/password-strength/password-strength';
 import styles from '../styles/modules/pages/SettingsPage.module.scss';
 import MetaTags from '../components/MetaTags';
 
@@ -43,7 +44,6 @@ export function SettingsPage() {
     const [updatingPassword, setUpdatingPassword] = useState(false);
     const [passwordError, setPasswordError] = useState('');
     const [passwordSuccess, setPasswordSuccess] = useState('');
-    const passwordStrength = getPasswordStrength(newPassword);
 
     const handlePasswordUpdate = async (e) => {
         e?.preventDefault();
@@ -137,14 +137,14 @@ export function SettingsPage() {
                                         disabled={updatingPassword}
                                         required
                                     />
-                                    <FormField
+                                    <PasswordStrength
                                         label="New Password"
-                                        name="newPassword"
-                                        type={showPasswords ? 'text' : 'password'}
-                                        placeholder="Min. 8 chars, upper, lower, number, symbol"
-                                        hint={newPassword ? `Strength: ${passwordStrength.label}` : 'Must include uppercase, lowercase, number, and symbol'}
+                                        id="newPassword"
                                         value={newPassword}
-                                        onChange={(e) => { setNewPassword(e.target.value); setPasswordError(''); setPasswordSuccess(''); }}
+                                        onValueChange={(val) => { setNewPassword(val); setPasswordError(''); setPasswordSuccess(''); }}
+                                        placeholder="Min. 8 chars, upper, lower, number, symbol"
+                                        revealed={showPasswords}
+                                        onRevealedChange={setShowPasswords}
                                         disabled={updatingPassword}
                                         required
                                     />

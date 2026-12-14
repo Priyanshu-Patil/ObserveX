@@ -137,7 +137,7 @@ export function Footer({ style, preset }) {
           href={item.href}
           onClick={item.onClick}
           className={className}
-          style={{ fontFamily: "var(--font-body, 'Poppins', sans-serif)" }}
+          style={{ fontFamily: "var(--font-body, 'Geist', sans-serif)" }}
         >
           <span>{item.label}</span>
         </a>
@@ -149,7 +149,7 @@ export function Footer({ style, preset }) {
         to={item.href}
         viewTransition
         className={className}
-        style={{ fontFamily: "var(--font-body, 'Poppins', sans-serif)" }}
+        style={{ fontFamily: "var(--font-body, 'Geist', sans-serif)" }}
       >
         <span>{item.label}</span>
       </Link>
@@ -179,7 +179,7 @@ export function Footer({ style, preset }) {
   return (
     <HalftoneWordmarkFooter
       wordmark="ObserveX"
-      studioLine="REST INGESTION · MCP NATIVE · REAL-TIME TELEMETRY"
+      studioLine=""
       brandSlot={brandSlot}
       description="Real-time API monitoring and observability for modern engineering teams. Track every request, every endpoint, every millisecond."
       columns={columns}

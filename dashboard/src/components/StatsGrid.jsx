@@ -11,6 +11,7 @@ import {
     Gauge,
     Activity,
 } from 'lucide-react';
+import { AnimatedCounter } from '@/components/arc/animated-counter/animated-counter';
 import styles from '../styles/modules/StatsGrid.module.scss';
 
 function MiniSparkline({ data, color, id }) {
@@ -113,7 +114,8 @@ function StatCard({ stat, index }) {
 }
 
 function StatsGrid({ stats, recentActivity = [], showPercentiles = false }) {
-    const successRate = 100 - (stats?.errorRate ?? 0);
+    const totalHits = stats?.totalHits ?? 0;
+    const successRate = totalHits > 0 ? Math.max(0, 100 - (stats?.errorRate ?? 0)) : 0;
 
     const sparklines = useMemo(() => {
         const hits = recentActivity.map((a) => a.totalHits ?? 0);
@@ -141,7 +143,8 @@ function StatsGrid({ stats, recentActivity = [], showPercentiles = false }) {
             {
                 id: 'hits',
                 title: 'Total Hits',
-                value: total.toLocaleString(),
+                numericValue: total,
+                decimals: 0,
                 subtitle: 'Requests in selected period',
                 icon: TrendingUp,
                 accent: 'accentBlue',
@@ -155,7 +158,8 @@ function StatsGrid({ stats, recentActivity = [], showPercentiles = false }) {
             {
                 id: 'latency',
                 title: 'Average Latency',
-                value: `${(stats?.avgLatency ?? 0).toFixed(1)}`,
+                numericValue: stats?.avgLatency ?? 0,
+                decimals: 1,
                 unit: 'ms',
                 subtitle: 'End-to-end response time',
                 icon: Clock,
@@ -163,13 +167,14 @@ function StatsGrid({ stats, recentActivity = [], showPercentiles = false }) {
                 sparkColor: '#a855f7',
                 sparkline: sparklines.latency,
                 meter: Math.min(100, ((stats?.avgLatency ?? 0) / 500) * 100),
-                trend: (stats?.avgLatency ?? 0) < 200 ? 'Healthy' : 'Elevated',
+                trend: total > 0 ? ((stats?.avgLatency ?? 0) < 200 ? 'Healthy' : 'Elevated') : null,
                 trendUp: (stats?.avgLatency ?? 0) < 200,
             },
             {
                 id: 'errors',
                 title: 'Error Rate',
-                value: `${errorRate.toFixed(1)}`,
+                numericValue: errorRate,
+                decimals: 1,
                 unit: '%',
                 subtitle: `${(stats?.errorHits ?? 0).toLocaleString()} failed requests`,
                 icon: AlertTriangle,
@@ -177,13 +182,14 @@ function StatsGrid({ stats, recentActivity = [], showPercentiles = false }) {
                 sparkColor: '#ef4444',
                 sparkline: sparklines.errors,
                 meter: errorRate,
-                trend: errorRate < 5 ? 'Low' : 'High',
+                trend: total > 0 ? (errorRate < 5 ? 'Low' : 'High') : null,
                 trendUp: errorRate < 5,
             },
             {
                 id: 'success',
                 title: 'Success Rate',
-                value: `${successRate.toFixed(1)}`,
+                numericValue: successRate,
+                decimals: 1,
                 unit: '%',
                 subtitle: `${(stats?.successHits ?? 0).toLocaleString()} successful`,
                 icon: CheckCircle2,
@@ -191,13 +197,14 @@ function StatsGrid({ stats, recentActivity = [], showPercentiles = false }) {
                 sparkColor: '#22c55e',
                 sparkline: sparklines.hits.map((h, i) => Math.max(0, h - (sparklines.errors[i] ?? 0))),
                 meter: successRate,
-                trend: successRate >= 95 ? 'Strong' : 'Watch',
+                trend: total > 0 ? (successRate >= 95 ? 'Strong' : 'Watch') : null,
                 trendUp: successRate >= 95,
             },
             {
                 id: 'services',
                 title: 'Unique Services',
-                value: (stats?.uniqueServices ?? 0).toLocaleString(),
+                numericValue: stats?.uniqueServices ?? 0,
+                decimals: 0,
                 subtitle: 'Distinct services reporting',
                 icon: Layers,
                 accent: 'accentIndigo',
@@ -209,7 +216,8 @@ function StatsGrid({ stats, recentActivity = [], showPercentiles = false }) {
             {
                 id: 'endpoints',
                 title: 'Unique Endpoints',
-                value: (stats?.uniqueEndpoints ?? 0).toLocaleString(),
+                numericValue: stats?.uniqueEndpoints ?? 0,
+                decimals: 0,
                 subtitle: 'Monitored API routes',
                 icon: Zap,
                 accent: 'accentAmber',
@@ -227,7 +235,8 @@ function StatsGrid({ stats, recentActivity = [], showPercentiles = false }) {
             {
                 id: 'p95',
                 title: 'P95 Latency',
-                value: `${percentiles.p95.toFixed(1)}`,
+                numericValue: percentiles.p95,
+                decimals: 1,
                 unit: 'ms',
                 subtitle: '95th percentile response time',
                 icon: Gauge,
@@ -235,13 +244,14 @@ function StatsGrid({ stats, recentActivity = [], showPercentiles = false }) {
                 sparkColor: '#14b8a6',
                 sparkline: sparklines.maxLatency,
                 meter: Math.min(100, (percentiles.p95 / 500) * 100),
-                trend: percentiles.p95 < 300 ? 'Normal' : 'High',
+                trend: total > 0 ? (percentiles.p95 < 300 ? 'Normal' : 'High') : null,
                 trendUp: percentiles.p95 < 300,
             },
             {
                 id: 'p99',
                 title: 'P99 Latency',
-                value: `${percentiles.p99.toFixed(1)}`,
+                numericValue: percentiles.p99,
+                decimals: 1,
                 unit: 'ms',
                 subtitle: '99th percentile response time',
                 icon: Activity,
@@ -249,7 +259,7 @@ function StatsGrid({ stats, recentActivity = [], showPercentiles = false }) {
                 sparkColor: '#f43f5e',
                 sparkline: sparklines.maxLatency,
                 meter: Math.min(100, (percentiles.p99 / 500) * 100),
-                trend: percentiles.p99 < 500 ? 'Normal' : 'Critical',
+                trend: total > 0 ? (percentiles.p99 < 500 ? 'Normal' : 'Critical') : null,
                 trendUp: percentiles.p99 < 500,
             },
         ];
@@ -264,9 +274,16 @@ function StatsGrid({ stats, recentActivity = [], showPercentiles = false }) {
                     key={stat.id}
                     stat={{
                         ...stat,
-                        value: stat.unit ? (
-                            <>{stat.value}<span className={styles.unit}>{stat.unit}</span></>
-                        ) : stat.value,
+                        value: (
+                            <>
+                                <AnimatedCounter
+                                    value={Number(stat.numericValue) || 0}
+                                    decimals={stat.decimals ?? 0}
+                                    animateOnView
+                                />
+                                {stat.unit && <span className={styles.unit}>{stat.unit}</span>}
+                            </>
+                        ),
                     }}
                     index={index}
                 />

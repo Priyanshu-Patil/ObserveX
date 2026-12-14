@@ -4,7 +4,8 @@ import { Lock, Loader2, Eye, EyeOff, CheckCircle, AlertTriangle } from 'lucide-r
 import { authApi, TOKEN_STORAGE_KEY } from '../api/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
-import { getApiErrorMessage, getPasswordStrength, validatePassword } from '../lib/validation';
+import { getApiErrorMessage, validatePassword } from '../lib/validation';
+import { PasswordStrength } from '@/components/arc/password-strength/password-strength';
 import { AuthLayout, AuthCard } from '../components/auth/AuthLayout';
 import styles from '../styles/modules/Login.module.scss';
 import MetaTags from '../components/MetaTags';
@@ -20,7 +21,6 @@ export function ResetPasswordPage() {
 
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
     const [loading, setLoading] = useState(false);
     const [verifying, setVerifying] = useState(Boolean(token));
@@ -28,8 +28,6 @@ export function ResetPasswordPage() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState(false);
     const redirectTimerRef = useRef(null);
-
-    const strength = getPasswordStrength(password);
 
     useEffect(() => {
         if (!token) {
@@ -238,45 +236,15 @@ export function ResetPasswordPage() {
             >
                 {error && <div className={styles.errorMessage} role="alert">{error}</div>}
                 <form onSubmit={handleSubmit} className={styles.form}>
-                    <div className={styles.inputGroup}>
-                        <label htmlFor="new-password" className={styles.label}>New Password</label>
-                        <div className={styles.inputContainer}>
-                            <Lock aria-hidden="true" />
-                            <input
-                                id="new-password"
-                                type={showPassword ? 'text' : 'password'}
-                                value={password}
-                                onChange={(e) => { setPassword(e.target.value); setError(''); }}
-                                placeholder="Min. 8 chars, upper, lower, number, symbol"
-                                className={`${styles.input} ${styles.inputWithToggle}`}
-                                disabled={loading}
-                                required
-                                minLength={8}
-                                autoComplete="new-password"
-                            />
-                            <button
-                                type="button"
-                                className={styles.eyeToggle}
-                                onClick={() => setShowPassword(!showPassword)}
-                                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                            >
-                                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                            </button>
-                        </div>
-                        {password && (
-                            <>
-                                <div className={styles.strengthBar}>
-                                    <div
-                                        className={`${styles.strengthFill} ${styles[`strength${strength.score}`]}`}
-                                        style={{ width: `${strength.score * 25}%` }}
-                                    />
-                                </div>
-                                <p className={styles.strengthLabel}>
-                                    Password strength: {strength.label}
-                                </p>
-                            </>
-                        )}
-                    </div>
+                    <PasswordStrength
+                        label="New Password"
+                        id="new-password"
+                        value={password}
+                        onValueChange={(val) => { setPassword(val); setError(''); }}
+                        placeholder="Min. 8 chars, upper, lower, number, symbol"
+                        disabled={loading}
+                        required
+                    />
 
                     <div className={styles.inputGroup}>
                         <label htmlFor="confirm-password" className={styles.label}>Confirm New Password</label>
